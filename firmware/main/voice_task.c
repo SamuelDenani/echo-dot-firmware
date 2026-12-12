@@ -94,7 +94,7 @@ static model_iface_data_t *commands_open(esp_mn_iface_t *multinet, char *model) 
   /* shortcut: MultiNet's detection threshold is the model's default, raise it with set_det_threshold if wrong commands fire on a real board */
   model_iface_data_t *mn = multinet->create(model, COMMAND_WINDOW_MS);
   esp_mn_commands_alloc(multinet, mn);
-  /* shortcut: apart from what command_phonemes respells, phonemes come from ESP-SR's on-device grapheme-to-phoneme pass, precompute them all with its tool/multinet_g2p.py (the documented, more accurate path) if a phrase is recognised poorly on a real board */
+  /* shortcut: phrases command_id.c does not respell get their phonemes from ESP-SR's on-device guess, precompute them with its tool/multinet_g2p.py if one is recognised poorly on a real board */
   for (int id = 1; command_by_id(id); id++) {
     const char *phrase = command_by_id(id)->phrase, *phonemes = command_phonemes(id);
     esp_err_t added = phonemes ? esp_mn_commands_phoneme_add(id, phrase, phonemes) : esp_mn_commands_add(id, phrase);
