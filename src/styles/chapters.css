@@ -444,31 +444,18 @@ details p {
   padding: 0 1.5rem 1.5rem;
 }
 
-@media (max-width: 600px) {
-  .poster li {
-    display: block;
-    margin-bottom: 2.75rem;
-  }
-
-  .poster li:last-child {
-    margin-bottom: 0;
-  }
-
-  .fact {
-    display: block;
-    margin-top: 0.4rem;
-    font-size: var(--step-body);
-  }
-
-  .build-puck {
-    display: none;
-  }
-}
-
 @media (max-width: 900px) {
-  .showcase,
-  .strip {
+  .showcase {
     grid-template-columns: 1fr;
+  }
+
+  .strip {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .strip-field {
+    height: 54svh;
+    min-height: 24rem;
   }
 
   .panel {
@@ -486,36 +473,6 @@ details p {
 
   .actions .button {
     flex: 1;
-  }
-
-  .strip-field {
-    height: 64svh;
-    min-height: 26rem;
-    padding: var(--margin);
-  }
-
-  .strip-field h2,
-  .clause {
-    position: static;
-    margin-bottom: 0.75rem;
-  }
-
-  .puck-card {
-    position: relative;
-    left: 0;
-    top: 0;
-    width: min(260px, 64%);
-    margin-top: 2rem;
-    translate: 0 0;
-  }
-
-  .strip-field {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .strip-field .puck-card {
-    order: 3;
   }
 
   .core-head {
@@ -609,5 +566,60 @@ details p {
 
   details p {
     padding: 0 1.25rem 1.25rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .strip {
+    grid-template-columns: 1fr;
+  }
+
+  .strip-field {
+    height: 64svh;
+    min-height: 26rem;
+    padding: var(--margin);
+  }
+
+  .strip-field h2,
+  .clause {
+    position: static;
+    margin-bottom: 0.75rem;
+  }
+
+  .puck-card {
+    position: relative;
+    left: 0;
+    top: 0;
+    width: min(260px, 64%);
+    margin-top: 2rem;
+    translate: 0 0;
+  }
+
+  .strip-field {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .strip-field .puck-card {
+    order: 3;
+  }
+
+  .poster li {
+    display: block;
+    margin-bottom: 2.75rem;
+  }
+
+  .poster li:last-child {
+    margin-bottom: 0;
+  }
+
+  .fact {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: var(--step-body);
+  }
+
+  .build-puck {
+    display: none;
   }
 }
