@@ -1,10 +1,14 @@
 /* What a LED's PWM duty looks like to the eye: linear light back to display values. */
 export type Rgb = [red: number, green: number, blue: number];
 
-const DISPLAY = Uint8Array.from({ length: 256 }, (_, duty) => Math.round(255 * (duty / 255) ** (1 / 2.2)));
+/** The PWM duty of one LED, straight from the frame the firmware computed. */
+export function duty(leds: Uint8Array, led: number): Rgb {
+  return [leds[led * 3], leds[led * 3 + 1], leds[led * 3 + 2]];
+}
 
-export function ledRgb(leds: Uint8Array, led: number): Rgb {
-  return [DISPLAY[leds[led * 3]], DISPLAY[leds[led * 3 + 1]], DISPLAY[leds[led * 3 + 2]]];
+/** Duty (linear light, 0..255) as the display value the eye would match it to. */
+export function seen(rgb: Rgb): Rgb {
+  return rgb.map((channel) => Math.round(255 * (channel / 255) ** (1 / 2.2))) as Rgb;
 }
 
 /** 0 for a dark LED, 1 for one with any channel fully on. */

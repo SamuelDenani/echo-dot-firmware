@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { hue, ledRgb, level } from './colour';
-import { settle } from './fixture';
+import { duty, hue, level, seen } from './colour';
 import { ringSvg } from './static';
 import { mosaicBearing, mosaicView, onScreen, ringBearing, ringView } from './views';
 
@@ -18,9 +17,10 @@ function host(markup: string): HTMLElement {
 }
 
 describe('from PWM duty to what the eye sees', () => {
-  it('undoes the LED gamma', () => {
-    expect(ledRgb(frame(2, 255, 0, 55), 2)).toEqual([255, 0, 127]);
-    expect(ledRgb(frame(2, 255, 0, 55), 3)).toEqual([0, 0, 0]);
+  it('reads a LED out of the frame and undoes its gamma', () => {
+    expect(duty(frame(2, 255, 0, 55), 2)).toEqual([255, 0, 55]);
+    expect(duty(frame(2, 255, 0, 55), 3)).toEqual([0, 0, 0]);
+    expect(seen([255, 0, 55])).toEqual([255, 0, 127]);
   });
 
   it('separates how bright from which colour', () => {
@@ -41,8 +41,19 @@ describe('the puck', () => {
     expect(Number(lit?.style.strokeWidth)).toBe(20);
     expect(Number(puck.querySelector<SVGElement>('[data-led="4"]')?.style.strokeWidth)).toBe(0);
     view.paint(frame(3, 20, 0, 0));
+    expect(Number(lit?.style.strokeWidth)).toBeGreaterThan(10); // light lingers: one frame does not dim it all the way
+    for (let frames = 0; frames < 30; frames++) view.paint(frame(3, 20, 0, 0));
     expect(Number(lit?.style.strokeWidth)).toBeGreaterThan(3);
     expect(Number(lit?.style.strokeWidth)).toBeLessThan(10);
+  });
+
+  it('does not let the dither of a faint channel tint a LED', () => {
+    const puck = host(ringSvg());
+    const view = ringView(puck);
+    const lit = puck.querySelector<SVGElement>('[data-led="0"]');
+    for (let frames = 0; frames < 60; frames++) view.paint(frame(0, 38, frames % 15 === 0 ? 1 : 0, 0)); // a muted ring: red, with green flickering in its last bit
+    const [, green = 0] = lit?.style.stroke.match(/\d+/g)?.map(Number) ?? [];
+    expect(green).toBeLessThan(30);
   });
 
   it('turns towards a point around its centre', () => {
@@ -80,9 +91,8 @@ describe('what is on screen', () => {
     const screen = onScreen();
     for (const p of [near, far]) if (p) screen.watch(p);
     expect(far && screen.has(far)).toBe(true);
-    await settle();
+    await vi.waitFor(() => expect(far && screen.has(far)).toBe(false));
     expect(near && screen.has(near)).toBe(true);
-    expect(far && screen.has(far)).toBe(false);
     far?.scrollIntoView();
     await vi.waitFor(() => expect(far && screen.has(far)).toBe(true));
   });
