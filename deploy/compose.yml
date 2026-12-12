@@ -1,0 +1,23 @@
+# What runs on the server: a static file server and the tunnel that exposes it.
+# Nothing here publishes a port; the only way in is the tunnel, and the only writer is deploy.sh.
+name: aro
+
+services:
+  web:
+    image: caddy:2
+    restart: unless-stopped
+    mem_limit: 64m
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./site:/srv/site:ro
+
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.0
+    restart: unless-stopped
+    mem_limit: 96m
+    user: "${ARO_UID}:${ARO_GID}" # so the credentials file can stay readable by its owner only
+    command: tunnel --no-autoupdate run --credentials-file /etc/cloudflared/tunnel.json --url http://web:80 ${ARO_TUNNEL_ID}
+    volumes:
+      - ./tunnel.json:/etc/cloudflared/tunnel.json:ro
+    depends_on:
+      - web

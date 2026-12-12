@@ -1,0 +1,77 @@
+name: Deploy
+
+# Every merge into main goes live: the firmware image is built, the site is built around it,
+# and the result is handed to the one command the deploy key is allowed to run on the server.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# A deploy in flight finishes; the next one waits for it instead of racing it.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Set up Zig
+        uses: jdx/mise-action@v2
+        with:
+          install_args: zig
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The page offers this image for flashing, so a deploy without it would ship a dead button.
+      - name: Build the firmware image
+        run: firmware/build.sh
+
+      - name: Build the site around it
+        run: |
+          mkdir -p public/firmware
+          cp firmware/dist/* public/firmware/
+          npx vite build
+          test -s dist/firmware/manifest.json
+          echo "$GITHUB_SHA" > dist/version.txt
+
+      - name: Ship it
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          tar -czf - -C dist . | ssh -i ~/.ssh/deploy -o BatchMode=yes -o IdentitiesOnly=yes "samuel@$DEPLOY_HOST" "$GITHUB_SHA"
+
+      # Done means the public address answers with this commit, not that a command exited zero.
+      - name: Check what is live
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            live=$(curl -fsS https://aro.samueldenani.com/version.txt || true)
+            if [ "$live" = "$GITHUB_SHA" ]; then
+              echo "no ar: $live"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "esperado $GITHUB_SHA, no ar: '$live'"
+          exit 1
