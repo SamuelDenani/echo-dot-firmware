@@ -84,7 +84,7 @@ static bool front_end_open(srmodel_list_t *models) {
   config->wakenet_model_name = wake_model;
   config->aec_init = false; /* one microphone and no playback reference to cancel */
   afe = esp_afe_handle_from_config(config);
-  afe_data = afe->create_from_config(config);
+  afe_data = afe ? afe->create_from_config(config) : NULL;
   afe_config_free(config);
   return afe_data != NULL;
 }

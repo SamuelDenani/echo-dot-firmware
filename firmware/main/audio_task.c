@@ -23,6 +23,7 @@ static void amp_open(void) {
       .gpio_cfg = {.mclk = I2S_GPIO_UNUSED, .bclk = ARO_PIN_AMP_BCLK, .ws = ARO_PIN_AMP_WS, .dout = ARO_PIN_AMP_DATA, .din = I2S_GPIO_UNUSED},
   };
   ESP_ERROR_CHECK(i2s_channel_init_std_mode(amp, &std));
+  /* Enabled for good: the MAX98357A datasheet warns that a clock going away mid-stream can put DC on the speaker. */
   ESP_ERROR_CHECK(i2s_channel_enable(amp));
 }
 
