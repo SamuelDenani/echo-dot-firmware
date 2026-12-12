@@ -1,0 +1,294 @@
+/* Fixed output, live controls: the puck holds still on the left while you operate it from the right.
+   The left half takes the colour of whatever the device is doing. */
+.talk {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: var(--gutter);
+  background: var(--paper);
+}
+
+.stage {
+  grid-column: 1 / span 6;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  height: 100svh;
+}
+
+html[data-aro='listening'] .stage,
+html[data-aro='thinking'] .stage {
+  background: var(--mint);
+}
+
+html[data-aro='timer'] .stage,
+html[data-aro='alarm'] .stage {
+  background: var(--amber);
+}
+
+html[data-aro='muted'] .stage {
+  background: var(--red);
+}
+
+.stage .puck {
+  width: min(26.25rem, 62%);
+}
+
+.stage-status {
+  font-size: var(--step-lead);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.talk-column {
+  grid-column: 8 / span 5;
+  max-width: 44ch;
+  padding: 4.5rem var(--margin) 30svh 0;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+  margin-top: 36svh;
+}
+
+.talk-column h2 + .block {
+  margin-top: 4.5rem;
+}
+
+.hint {
+  font-weight: 500;
+}
+
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.segmented button {
+  min-height: 3rem;
+  padding: 0 1.1rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 var(--step-body) / 1 var(--font);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    transform var(--t-press) var(--ease-out),
+    background-color var(--t-hover) ease,
+    color var(--t-hover) ease;
+}
+
+.segmented button:active,
+.phrase:active,
+.swatch:active {
+  transform: scale(0.97);
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: auto 1fr 2ch;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  font-weight: 500;
+}
+
+.slider output {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+input[type='range'] {
+  appearance: none;
+  width: 100%;
+  height: 3rem;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type='range']::-webkit-slider-runnable-track {
+  height: 0.5rem;
+  background: var(--surface);
+}
+
+input[type='range']::-moz-range-track {
+  height: 0.5rem;
+  background: var(--surface);
+}
+
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.5rem;
+  height: 3rem;
+  margin-top: -1.25rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+}
+
+input[type='range']::-moz-range-thumb {
+  width: 1.5rem;
+  height: 3rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.swatch {
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--swatch);
+  cursor: pointer;
+  transition: transform var(--t-press) var(--ease-out);
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 500 var(--step-body) / 1 var(--font);
+  cursor: pointer;
+}
+
+.switch-track {
+  display: block;
+  width: 5.5rem;
+  height: 3rem;
+  padding: 0.375rem;
+  background: var(--ink);
+  transition: background-color var(--t-hover) ease;
+}
+
+.switch-thumb {
+  display: block;
+  width: 2.25rem;
+  height: 2.25rem;
+  background: var(--paper);
+  translate: 2.5rem 0;
+  transition: translate 240ms var(--ease-out);
+}
+
+.switch[aria-checked='false'] .switch-track {
+  background: var(--red);
+}
+
+.switch[aria-checked='false'] .switch-thumb {
+  translate: 0 0;
+  background: var(--ink);
+}
+
+.phrases {
+  display: grid;
+  gap: 1.75rem;
+  width: 100%;
+}
+
+.phrase-group h4 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  font-size: var(--step-body);
+  font-weight: 600;
+}
+
+.phrase-group .count {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.phrase-group ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.phrase {
+  min-height: 2.75rem;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font: 400 var(--step-body) / 1 var(--font);
+  cursor: pointer;
+  transition:
+    transform var(--t-press) var(--ease-out),
+    background-color var(--t-hover) ease,
+    color var(--t-hover) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .segmented button:hover:not(:disabled),
+  .phrase:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .swatch:hover:not(:disabled) {
+    transform: scale(1.08);
+  }
+}
+
+@media (max-width: 900px) {
+  .talk {
+    display: block;
+  }
+
+  .stage {
+    z-index: 1;
+    height: 42svh;
+    gap: 0.75rem;
+    overflow: clip;
+    background: var(--paper);
+  }
+
+  /* cropped to its most telling region, not shrunk: the half of the ring that faces you */
+  .stage .puck {
+    width: min(21rem, 86%);
+    margin-top: -38%;
+  }
+
+  .stage-status {
+    position: absolute;
+    inset: auto auto 0.75rem var(--margin);
+    font-size: var(--step-body);
+  }
+
+  .talk-column {
+    max-width: none;
+    padding: 2.5rem var(--margin) 4.5rem;
+  }
+
+  .block {
+    margin-top: 4.5rem;
+  }
+
+  .talk-column h2 + .block {
+    margin-top: 2rem;
+  }
+}

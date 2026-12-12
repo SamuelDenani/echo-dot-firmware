@@ -1,0 +1,106 @@
+/* The page ends where it began: the name, with the live ring standing in for its last letter. */
+.close {
+  padding: 5rem var(--margin) var(--margin);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.close-name {
+  font-size: 52vw; /* main.ts then fits it to the margins by measuring */
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 0.8;
+  white-space: nowrap;
+}
+
+.close-name > span {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.puck-letter {
+  display: block;
+  flex: none;
+  width: 0.56em;
+  margin-left: 0.05em;
+}
+
+/* on the ink field the disc disappears and the twelve LEDs alone draw the letter */
+.close .ring-body {
+  fill: transparent;
+}
+
+.close-row {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: var(--gutter);
+  margin-top: 4.5rem;
+}
+
+.close-ways {
+  grid-column: 1 / span 5;
+  font-size: var(--step-lead);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--mint);
+}
+
+.close-columns {
+  grid-column: 7 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gutter);
+  font-size: var(--step-small);
+  line-height: 1.5;
+}
+
+.close-columns h3 {
+  margin-bottom: 0.6rem;
+  font-size: var(--step-small);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.close-columns li {
+  margin-bottom: 0.3rem;
+}
+
+.close a {
+  text-decoration-color: transparent;
+  transition: text-decoration-color var(--t-hover) ease;
+}
+
+.credits a,
+.close a:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .close a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+.close-legal {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gutter);
+  margin-top: 6rem;
+  font-size: var(--step-small);
+}
+
+@media (max-width: 900px) {
+  .close-row {
+    display: block;
+    margin-top: 3rem;
+  }
+
+  .close-columns {
+    grid-template-columns: 1fr 1fr;
+    margin-top: 2.5rem;
+  }
+
+  .close-legal {
+    margin-top: 3.5rem;
+  }
+}
