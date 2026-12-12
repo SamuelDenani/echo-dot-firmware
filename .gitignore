@@ -1,0 +1,16 @@
+node_modules/
+dist/
+core/build/
+firmware/build/
+firmware/managed_components/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/dependencies.lock
+.taste-skill/
+*.log
+.DS_Store
+
+# Claude Code: keep .claude/agents and .claude/skills tracked, ignore per-machine state
+.claude/worktrees/
+.claude/settings.local.json
+.claude/*.local.json
