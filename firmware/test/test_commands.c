@@ -67,6 +67,42 @@ static void every_phrase_is_speakable_and_said_only_once(void) {
   }
 }
 
+static int words(const char *text) {
+  int count = 1;
+  for (; *text; text++) count += *text == ' ';
+  return count;
+}
+
+/* the recogniser's phoneme alphabet is letters of both cases, one group per word */
+static bool pronounceable(const char *phonemes) {
+  if (phonemes[0] == ' ' || phonemes[0] == '\0') return false;
+  for (const char *p = phonemes; *p; p++) {
+    bool letter = (*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z');
+    bool lone_space = *p == ' ' && p[1] != ' ' && p[1] != '\0';
+    if (!letter && !lone_space) return false;
+  }
+  return true;
+}
+
+static void a_respelled_phrase_keeps_one_group_of_phonemes_per_word(void) {
+  int respelled = 0;
+  for (int id = 1; command_by_id(id); id++) {
+    const char *phonemes = command_phonemes(id);
+    if (!phonemes) continue;
+    respelled++;
+    CHECK(pronounceable(phonemes));
+    CHECK_EQ(words(phonemes), words(command_by_id(id)->phrase)); /* or the two have gone out of step */
+    CHECK(strcmp(command_by_id(id)->phrase, "set a timer for one minute") == 0);
+  }
+  CHECK_EQ(respelled, 1); /* a respelling whose phrase left ARO_COMMANDS would quietly stop applying */
+  CHECK(command_phonemes(0) == NULL);
+  CHECK(command_phonemes((int)ARO_COMMAND_COUNT + 1) == NULL);
+  CHECK(!pronounceable("SfT  c"));
+  CHECK(!pronounceable("SfT c "));
+  CHECK(!pronounceable("S3T"));
+  CHECK(!pronounceable(""));
+}
+
 void suite_commands(void) {
   printf("commands\n");
   RUN(every_id_finds_its_command);
@@ -74,4 +110,5 @@ void suite_commands(void) {
   RUN(walking_ids_from_one_visits_the_whole_table);
   RUN(the_rule_for_phrases_catches_what_it_should);
   RUN(every_phrase_is_speakable_and_said_only_once);
+  RUN(a_respelled_phrase_keeps_one_group_of_phonemes_per_word);
 }

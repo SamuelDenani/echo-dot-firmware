@@ -94,9 +94,12 @@ static model_iface_data_t *commands_open(esp_mn_iface_t *multinet, char *model) 
   /* shortcut: MultiNet's detection threshold is the model's default, raise it with set_det_threshold if wrong commands fire on a real board */
   model_iface_data_t *mn = multinet->create(model, COMMAND_WINDOW_MS);
   esp_mn_commands_alloc(multinet, mn);
-  /* shortcut: phonemes come from ESP-SR's on-device grapheme-to-phoneme pass, precompute them with its tool/multinet_g2p.py (the documented, more accurate path) if a phrase is recognised poorly on a real board */
-  for (int id = 1; command_by_id(id); id++)
-    if (esp_mn_commands_add(id, command_by_id(id)->phrase) != ESP_OK) ESP_LOGE(TAG, "O reconhecedor recusou a frase \"%s\"", command_by_id(id)->phrase);
+  /* shortcut: apart from what command_phonemes respells, phonemes come from ESP-SR's on-device grapheme-to-phoneme pass, precompute them all with its tool/multinet_g2p.py (the documented, more accurate path) if a phrase is recognised poorly on a real board */
+  for (int id = 1; command_by_id(id); id++) {
+    const char *phrase = command_by_id(id)->phrase, *phonemes = command_phonemes(id);
+    esp_err_t added = phonemes ? esp_mn_commands_phoneme_add(id, phrase, phonemes) : esp_mn_commands_add(id, phrase);
+    if (added != ESP_OK) ESP_LOGE(TAG, "O reconhecedor recusou a frase \"%s\"", phrase);
+  }
   esp_mn_error_t *refused = esp_mn_commands_update();
   for (int i = 0; refused && i < refused->num; i++) ESP_LOGE(TAG, "O reconhecedor recusou a frase \"%s\"", refused->phrases[i]->string);
   return mn;
