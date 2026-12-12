@@ -77,8 +77,8 @@ ASan and UBSan, with the same harness as `core/test`.
 | The firmware builds for the ESP32-S3 | `firmware/build.sh`, here and in CI (the `Firmware` job) |
 | The image is well formed | each part compared against its offset in the merged image; `esptool.py image_info` |
 | The hardware-free logic | `make -C firmware/test test`; each of 24 seeded bugs made it fail |
-| It boots, loads the models and accepts every phrase | the image run in Espressif's QEMU with 8 MB of PSRAM: it reaches `Pronto` with all 47 commands active in MultiNet |
-| The tasks work together | a throwaway copy run in QEMU with scripted buttons and a faked recogniser: open, cancel, mute, time-out, timer, alarm, volume repeat |
+| It boots, loads the models and accepts every phrase | the image run in Espressif's QEMU with 8 MB of PSRAM: it reaches `Pronto` and MultiNet refuses none of the 47 phrases |
+| The tasks work together | a throwaway copy in QEMU, with scripted buttons, a faked recogniser and the ring and audio writes stubbed out: open, cancel, mute, time-out, timer, alarm, volume repeat |
 
 What is **not** verified, because it takes a board:
 
