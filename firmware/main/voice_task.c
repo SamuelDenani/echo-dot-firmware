@@ -79,7 +79,7 @@ static void mic_task(void *arg) {
 static bool front_end_open(srmodel_list_t *models) {
   char *wake_model = esp_srmodel_filter(models, ESP_WN_PREFIX, ARO_WAKE_WORD);
   if (!wake_model) return false;
-  /* shortcut: WakeNet and front-end sensitivity are ESP-SR's defaults, adjust wakenet_mode, afe_linear_gain and the VAD timings once misses and false wakes can be counted on a real board */
+  /* shortcut: WakeNet and front-end sensitivity are ESP-SR's defaults (no AGC), tune wakenet_mode, agc_init, afe_linear_gain and the VAD timings once misses and false wakes can be counted on a real board */
   afe_config_t *config = afe_config_init("M", models, AFE_TYPE_SR, AFE_MODE_LOW_COST);
   config->wakenet_model_name = wake_model;
   config->aec_init = false; /* one microphone and no playback reference to cancel */
