@@ -22,7 +22,8 @@ function reveal(root: Document): void {
         observer.unobserve(entry.target);
       }
     },
-    { rootMargin: '0px 0px -12% 0px', threshold: 0.1 },
+    /* the tall top margin counts everything already scrolled past as seen: a jump never leaves a hole behind */
+    { rootMargin: '100000px 0px -12% 0px', threshold: 0.1 },
   );
   for (const el of root.querySelectorAll('[data-reveal]')) observer.observe(el);
 }

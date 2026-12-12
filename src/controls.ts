@@ -15,9 +15,13 @@ const STATUS: Record<Snapshot['activity'], string> = {
   timer: 'Timer',
 };
 
-function status({ activity, lampOn, timerLeftS }: Snapshot): string {
-  if (activity === 'timer') return `Timer: ${Math.floor(timerLeftS / 60)}:${String(timerLeftS % 60).padStart(2, '0')}`;
+function status({ activity, lampOn }: Snapshot): string {
   return activity === 'idle' && lampOn ? 'Abajur aceso' : STATUS[activity];
+}
+
+/** Minutes and seconds left, shown beside the status but kept out of it: a screen reader should not count along. */
+function countdown({ activity, timerLeftS }: Snapshot): string {
+  return activity === 'timer' ? `${Math.floor(timerLeftS / 60)}:${String(timerLeftS % 60).padStart(2, '0')}` : '';
 }
 
 function setText(root: Document, selector: string, text: string): void {
@@ -34,6 +38,7 @@ export function reflect(root: Document, snapshot: Snapshot): void {
   root.documentElement.dataset.aro = activity;
   root.documentElement.toggleAttribute('data-muted', muted);
   setText(root, '[data-status]', status(snapshot));
+  setText(root, '[data-countdown]', countdown(snapshot));
   setText(root, '[data-volume-out]', String(volume));
   setText(root, '[data-mic-label]', muted ? 'Microfone desligado' : 'Microfone ligado');
   setAttribute(root, '[data-action="mute"]', 'aria-checked', !muted);
@@ -73,6 +78,8 @@ function followPointer(root: Document, device: Device): void {
     el.addEventListener('pointermove', turn);
     el.addEventListener('pointerdown', turn);
   }
+  /* reaching over the mosaic is this page's wake word: the ring turns to the pointer and listens */
+  for (const el of root.querySelectorAll('[data-view="mosaic"]')) el.addEventListener('pointerenter', () => device.firmware.wake());
 }
 
 function talk(device: Device, voice: Voice | undefined): void {

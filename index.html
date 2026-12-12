@@ -102,7 +102,7 @@
         </div>
 
         <div class="panel panel-deep">
-          <div class="object"><div class="score-crop" data-score><!--aro:score--></div></div>
+          <div class="object" data-ui><!--aro:score--></div>
           <div class="panel-foot">
             <p>
               <strong>A partitura</strong> <span data-chime-name>9 toques, 18 notas, nenhum arquivo de áudio</span>
@@ -136,14 +136,15 @@
       </section>
 
       <section class="talk" id="fale">
+        <h2 data-reveal>Fale com ele</h2>
         <div class="stage" data-ui>
           <div class="puck" data-view="ring" data-bearing><!--aro:ring--></div>
-          <p class="stage-status" role="status" data-status>Em repouso</p>
+          <p class="stage-status">
+            <span role="status" data-status>Em repouso</span> <span data-countdown aria-hidden="true"></span>
+          </p>
         </div>
 
         <div class="talk-column">
-          <h2 data-reveal>Fale com ele</h2>
-
           <fieldset class="block" data-voice data-reveal>
             <h3>Chame, e ele se vira para você.</h3>
             <p>
@@ -238,9 +239,8 @@
               src="/src/assets/img/die.avif"
               alt="O circuito do chip ESP32-S3 ampliado ao microscópio"
               width="1100"
-              height="1077"
+              height="1076"
               loading="lazy"
-              decoding="async"
             />
             <figcaption>O ESP32-S3 por dentro, ao microscópio.</figcaption>
           </figure>
@@ -347,7 +347,7 @@
             src="/src/assets/img/bench.avif"
             alt="Bancada de eletrônica com gavetas de componentes e instrumentos"
             width="560"
-            height="733"
+            height="732"
             loading="lazy"
           />
         </div>
@@ -360,6 +360,7 @@
             <span slot="not-allowed">A instalação só funciona numa página servida por HTTPS.</span>
           </esp-web-install-button>
           <p class="honest">Versão alfa: compila no CI, ainda não rodou em hardware real.</p>
+          <div class="puck build-puck" data-view="ring" data-bearing data-ui><!--aro:ring--></div>
         </div>
         <div class="build-amber" aria-hidden="true"></div>
       </section>
@@ -415,8 +416,8 @@
           <details name="faq" data-reveal>
             <summary>Posso mudar as cores e os toques?</summary>
             <p>
-              Pode. As cores são oito constantes em <code>aro_light.c</code> e os toques são uma partitura de dezoito
-              notas em <code>aro_sound.c</code>. As cores desta página saem do mesmo arquivo.
+              Pode. As cores são oito constantes no arquivo aro_light.c e os toques são uma partitura de dezoito notas
+              no aro_sound.c. As cores desta página saem do mesmo arquivo.
             </p>
           </details>
           <details name="faq" data-reveal>

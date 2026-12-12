@@ -118,27 +118,26 @@ export function ringSvg(): string {
   return `<svg class="ring" viewBox="-100 -100 200 200" aria-hidden="true"><circle class="ring-body" r="100"/><g class="ring-leds">${leds}</g></svg>`;
 }
 
-const SCORE_GAP_MS = 140;
-const SCORE_ROW = 14;
+const CHIME_NAMES = ['', 'ligar', 'acordar', 'encerrar', 'confirmar', 'não entendi', 'volume', 'microfone desligado', 'microfone ligado', 'alarme'];
+const BAR = 30; // bar height, on a row 100 units tall
 
-/** The nine chimes as a piano roll: time runs right, pitch runs up, one group per chime. */
-export function scoreSvg(score: Note[][]): string {
-  const pitches = [...new Set(score.flat().map((note) => note.hz))].sort((low, high) => low - high);
-  let cursor = 0;
-  const groups = score.slice(1).map((notes, index) => {
-    const length = Math.max(...notes.map((note) => note.atMs + note.lenMs));
-    const bars = notes
+/** The nine chimes as a score sheet: one named row each, time running right, pitch running up. */
+export function scoreRows(score: Note[][]): string {
+  const notes = score.flat();
+  const low = Math.log(Math.min(...notes.map((note) => note.hz)));
+  const span = Math.log(Math.max(...notes.map((note) => note.hz))) - low;
+  const longest = Math.max(...notes.map((note) => note.atMs + note.lenMs));
+  const rows = score.slice(1).map((chime, index) => {
+    const bars = chime
       .map((note) => {
-        const y = (pitches.length - 1 - pitches.indexOf(note.hz)) * SCORE_ROW;
-        return `<rect x="${cursor + note.atMs}" y="${y}" width="${note.lenMs}" height="${SCORE_ROW - 3}"/>`;
+        const y = (1 - (Math.log(note.hz) - low) / span) * (100 - BAR);
+        return `<rect x="${note.atMs}" y="${y.toFixed(1)}" width="${note.lenMs}" height="${BAR}"/>`;
       })
       .join('');
-    const group = `<g class="chime" data-sound="${index + 1}" data-ms="${length}">${bars}</g>`;
-    cursor += length + SCORE_GAP_MS;
-    return group;
+    const length = Math.max(...chime.map((note) => note.atMs + note.lenMs));
+    return `<li><button type="button" class="chime" data-sound="${index + 1}" data-ms="${length}"><span class="chime-name">${CHIME_NAMES[index + 1]}</span><svg viewBox="0 0 ${longest} 100" preserveAspectRatio="none" aria-hidden="true">${bars}</svg></button></li>`;
   });
-  const width = cursor - SCORE_GAP_MS;
-  return `<svg class="score" viewBox="0 0 ${width} ${pitches.length * SCORE_ROW}" preserveAspectRatio="none" aria-hidden="true">${groups.join('')}</svg>`;
+  return `<ul class="score">${rows.join('')}</ul>`;
 }
 
 export function staticParts(sources: Sources): Record<string, string> {
@@ -146,7 +145,7 @@ export function staticParts(sources: Sources): Record<string, string> {
   const intents = parseIntents(sources.aro);
   const parts: Record<string, string> = {
     ring: ringSvg(),
-    score: scoreSvg(parseScore(sources.sound)),
+    score: scoreRows(parseScore(sources.sound)),
     phrases: phraseList(commands, intents),
     swatches: swatches(commands, intents),
     'phrase-count': String(commands.length),

@@ -3,38 +3,53 @@
 .talk {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: auto 1fr;
   column-gap: var(--gutter);
   background: var(--paper);
 }
 
+.talk > h2 {
+  grid-column: 8 / span 5;
+  grid-row: 1;
+  padding: 4.5rem var(--margin) 0 0;
+}
+
+/* asleep, the device is a ring of dark windows in a dark room; awake, the room takes its colour */
 .stage {
   grid-column: 1 / span 6;
+  grid-row: 1 / span 2;
   position: sticky;
   top: 0;
+  align-self: start;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2rem;
   height: 100svh;
+  background: var(--ink);
+  color: var(--paper);
 }
 
 html[data-aro='listening'] .stage,
 html[data-aro='thinking'] .stage {
   background: var(--mint);
+  color: var(--ink);
 }
 
 html[data-aro='timer'] .stage,
 html[data-aro='alarm'] .stage {
   background: var(--amber);
+  color: var(--ink);
 }
 
 html[data-aro='muted'] .stage {
   background: var(--red);
+  color: var(--ink);
 }
 
 .stage .puck {
-  width: min(26.25rem, 62%);
+  width: min(30rem, 68%);
 }
 
 .stage-status {
@@ -45,8 +60,9 @@ html[data-aro='muted'] .stage {
 
 .talk-column {
   grid-column: 8 / span 5;
+  grid-row: 2;
   max-width: 44ch;
-  padding: 4.5rem var(--margin) 30svh 0;
+  padding: 0 var(--margin) 30svh 0;
 }
 
 .block {
@@ -54,11 +70,11 @@ html[data-aro='muted'] .stage {
   flex-direction: column;
   align-items: flex-start;
   gap: 0.9rem;
-  margin-top: 36svh;
+  margin-top: 24svh;
 }
 
-.talk-column h2 + .block {
-  margin-top: 4.5rem;
+.talk-column .block:first-child {
+  margin-top: 3.5rem;
 }
 
 .hint {
@@ -259,12 +275,15 @@ input[type='range']::-moz-range-thumb {
     display: block;
   }
 
+  .talk > h2 {
+    padding: 4.5rem var(--margin) 1.5rem;
+  }
+
   .stage {
     z-index: 1;
     height: 42svh;
     gap: 0.75rem;
     overflow: clip;
-    background: var(--paper);
   }
 
   /* cropped to its most telling region, not shrunk: the half of the ring that faces you */
@@ -288,7 +307,7 @@ input[type='range']::-moz-range-thumb {
     margin-top: 4.5rem;
   }
 
-  .talk-column h2 + .block {
-    margin-top: 2rem;
+  .talk-column .block:first-child {
+    margin-top: 2.5rem;
   }
 }

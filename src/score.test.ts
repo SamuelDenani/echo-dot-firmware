@@ -43,4 +43,13 @@ describe('the score', () => {
     vi.advanceTimersByTime(10000);
     expect(playing()).toEqual([]);
   });
+
+  it('plays the row that was pressed, and the next press carries on from there', () => {
+    click('.chime[data-sound="9"]');
+    expect(playing()).toEqual(['9']);
+    expect(label()).toBe('Tocando: alarme');
+    vi.advanceTimersByTime(2000);
+    click('[data-action="chime"]');
+    expect(playing()).toEqual(['1']);
+  });
 });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import light from '../core/aro_light.c?raw';
 import { sources } from './fixture';
-import { fill, parseCommands, parseIntents, parsePins, parseScore, ringSvg, scoreSvg, staticParts } from './static';
+import { fill, parseCommands, parseIntents, parsePins, parseScore, ringSvg, scoreRows, staticParts } from './static';
 import tokens from './styles/tokens.css?raw';
 
 function svg(markup: string): Element {
@@ -48,11 +48,14 @@ describe('drawing from them', () => {
     expect(ring.querySelector('[data-led="0"]')?.getAttribute('d')).toBe('M18.18 82.01 A84 84 0 0 1 -18.18 82.01');
   });
 
-  it('draws the score as one group of bars per chime', () => {
-    const score = svg(scoreSvg(parseScore(sources.sound)));
-    expect(score.querySelectorAll('.chime')).toHaveLength(9);
+  it('draws the score as one named, playable row per chime', () => {
+    const score = svg(scoreRows(parseScore(sources.sound)));
+    expect(score.querySelectorAll('button.chime')).toHaveLength(9);
     expect(score.querySelectorAll('rect')).toHaveLength(18);
     expect(score.querySelector('.chime')?.getAttribute('data-ms')).toBe('880');
+    expect([...score.querySelectorAll('.chime-name')].map((el) => el.textContent).slice(0, 3)).toEqual(['ligar', 'acordar', 'encerrar']);
+    const [low, high] = [...score.querySelectorAll('[data-sound="2"] rect')].map((bar) => Number(bar.getAttribute('y')));
+    expect(low).toBeGreaterThan(high ?? 0); // the wake chime rises
   });
 
   it('provides every part the page asks for', () => {

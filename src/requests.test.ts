@@ -17,9 +17,9 @@ describe('asking for time', () => {
     phrase?.click();
     runFor(page, 50);
     expect(activityNow()).toBe('timer');
-    expect(statusLine()).toBe('Timer: 0:10');
+    expect(statusLine()).toBe('Timer 0:10');
     runFor(page, 4000);
-    expect(statusLine()).toBe('Timer: 0:06');
+    expect(statusLine()).toBe('Timer 0:06');
     runFor(page, 6100);
     expect(activityNow()).toBe('alarm');
     expect(statusLine()).toBe('Tempo esgotado: aperte qualquer botão');
@@ -32,7 +32,8 @@ describe('asking for time', () => {
   it('cancels a timer from the segmented control', () => {
     click('.segmented button:nth-child(2)');
     runFor(page, 50);
-    expect(statusLine()).toBe('Timer: 1:00');
+    expect(statusLine()).toBe('Timer 1:00');
+    expect(find('[data-status]').textContent).toBe('Timer'); // what a screen reader hears: no counting along
     click('.segmented button:last-child');
     runFor(page, 50);
     expect(activityNow()).toBe('idle');

@@ -195,18 +195,15 @@ fieldset:disabled button {
   color: var(--paper);
 }
 
-/* Parts of a section arrive once, as it enters. Without script everything is simply there. */
+/* Parts of a section settle into place once, as it enters. They are never hidden: a page that is
+   read before its script runs, or jumped through by an anchor, is complete either way. */
 @media (prefers-reduced-motion: no-preference) {
   .js [data-reveal] {
-    opacity: 0;
-    transform: translateY(24px);
-    transition:
-      opacity 700ms var(--ease-out),
-      transform 900ms var(--ease-out);
+    transform: translateY(28px);
+    transition: transform 900ms var(--ease-expo);
   }
 
   .js [data-reveal].is-in {
-    opacity: 1;
     transform: none;
   }
 }

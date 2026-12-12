@@ -45,5 +45,5 @@ export function fire(selector: string, type: string, init: object = {}): void {
   find(selector).dispatchEvent(new Event(type, { bubbles: true, ...init }));
 }
 
-export const statusLine = (): string => find('[data-status]').innerText;
+export const statusLine = (): string => find('.stage-status').innerText;
 export const activityNow = (): string | undefined => document.documentElement.dataset.aro;

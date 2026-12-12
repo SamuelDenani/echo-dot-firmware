@@ -36,9 +36,9 @@ describe('the page powers on', () => {
 describe('what the page does around the device', () => {
   it('reveals what scrolls into view and fits the closing name to the margins', async () => {
     await settle();
-    expect(find('.talk-column h2').classList.contains('is-in')).toBe(false);
-    find('.talk-column h2').scrollIntoView();
-    await vi.waitFor(() => expect(find('.talk-column h2').classList.contains('is-in')).toBe(true));
+    expect(find('.talk > h2').classList.contains('is-in')).toBe(false);
+    find('.talk > h2').scrollIntoView();
+    await vi.waitFor(() => expect(find('.talk > h2').classList.contains('is-in')).toBe(true));
     await document.fonts.ready;
     await vi.waitFor(() => expect(find('[data-fit]').style.fontSize).toMatch(/px$/));
     const name = find('[data-fit]');
@@ -103,6 +103,16 @@ describe('where it looks and how it restarts', () => {
     runFor(page, 600);
     const widths = [...document.querySelectorAll<SVGElement>('.stage [data-led]')].map((led) => Number(led.style.strokeWidth));
     expect(widths.indexOf(Math.max(...widths))).toBe(3);
+  });
+
+  it('wakes when the pointer reaches over the mosaic, and looks at the tile under it', () => {
+    const mosaic = find('.mosaic').getBoundingClientRect();
+    fire('.mosaic', 'pointerenter');
+    fire('.mosaic', 'pointermove', { clientX: mosaic.left + mosaic.width * 0.92, clientY: mosaic.top + mosaic.height * 0.25 });
+    runFor(page, 600);
+    expect(activityNow()).toBe('listening');
+    const heights = [...document.querySelectorAll<HTMLElement>('.cell')].map((cell) => Number(cell.style.getPropertyValue('--a')));
+    expect(document.querySelectorAll<HTMLElement>('.cell')[heights.indexOf(Math.max(...heights))]?.dataset.led).toBe('8');
   });
 
   it('restarts', () => {
