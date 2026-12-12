@@ -24,8 +24,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Host tests under sanitizers
         run: make -C firmware/test test CC=clang
-      # The ESP-IDF image and the speech components need more disk than a hosted runner has free:
-      # the first run died with "No space left on device". These preinstalled SDKs are not ours to use.
+      # The ESP-IDF image and the build do not fit in the 18 GB a hosted runner has free: the first run
+      # died with "No space left on device". Dropping SDKs this repository never uses frees 19 GB more.
       - name: Free disk space
         run: |
           df -h /

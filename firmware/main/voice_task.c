@@ -8,6 +8,7 @@
 
 #include "driver/i2s_std.h"
 #include "esp_afe_sr_models.h"
+#include "esp_assert.h"
 #include "esp_err.h"
 #include "esp_log.h"
 #include "esp_mn_models.h"
@@ -27,7 +28,7 @@
 
 /* shortcut: 6 s is the esp-skainet examples' window, tune it on a real board to how long people take to speak */
 #define COMMAND_WINDOW_MS 6000
-_Static_assert(COMMAND_WINDOW_MS < ARO_LISTEN_MS, "the recogniser must answer before the core gives up listening");
+ESP_STATIC_ASSERT(COMMAND_WINDOW_MS < ARO_LISTEN_MS, "the recogniser must answer before the core gives up listening");
 
 static const char *TAG = "aro";
 
