@@ -1,0 +1,4 @@
+# ESP32-S3-DevKitC-1-N16R8, 16 MB flash. ESP-SR finds its models by the label "model".
+# Name,   Type, SubType, Offset,  Size
+factory,  app,  factory, 0x10000, 3M
+model,    data, spiffs,  ,        5M
