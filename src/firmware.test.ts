@@ -38,13 +38,13 @@ describe('the C header and the bindings agree', () => {
   });
 });
 
+let firmware: Firmware;
+
+beforeEach(async () => {
+  firmware = await loadFirmware();
+});
+
 describe('the firmware running in WebAssembly', () => {
-  let firmware: Firmware;
-
-  beforeEach(async () => {
-    firmware = await loadFirmware();
-  });
-
   it('boots with its chime, lights the ring, then rests dark', () => {
     expect(firmware.mode).toBe(Mode.Boot);
     expect(firmware.nextSound()).toBe(Sound.Boot);
@@ -68,7 +68,9 @@ describe('the firmware running in WebAssembly', () => {
     firmware.speechEnd();
     expect(firmware.mode).toBe(Mode.Thinking);
   });
+});
 
+describe('controls, clock and sound', () => {
   it('answers buttons and intents', () => {
     run(firmware, 3000);
     firmware.button(Button.VolUp, true);

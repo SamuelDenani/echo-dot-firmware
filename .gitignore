@@ -14,3 +14,6 @@ firmware/dependencies.lock
 .claude/worktrees/
 .claude/settings.local.json
 .claude/*.local.json
+coverage/
+.loopwright/reports/
+.loopwright/node_modules/
