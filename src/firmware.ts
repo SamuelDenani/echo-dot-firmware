@@ -142,7 +142,11 @@ export class Firmware {
   }
 }
 
+let compiled: Promise<WebAssembly.Module> | undefined;
+
+/** A fresh device. The module is fetched and compiled once; every call powers on another instance. */
 export async function loadFirmware(): Promise<Firmware> {
-  const { instance } = await WebAssembly.instantiateStreaming(fetch(wasmUrl));
+  compiled ??= WebAssembly.compileStreaming(fetch(wasmUrl));
+  const instance = await WebAssembly.instantiate(await compiled);
   return new Firmware(instance.exports as unknown as Exports);
 }
