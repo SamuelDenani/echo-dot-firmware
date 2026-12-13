@@ -3,60 +3,7 @@
  * sources at build time: the phrases, the pins, the score, the size. Pure string in, string out,
  * so the build (Node) and the tests (browser) run the very same code.
  */
-export interface Sources {
-  aro: string; // core/aro.h
-  commands: string; // firmware/main/commands.h
-  board: string; // firmware/main/board.h
-  sound: string; // core/aro_sound.c
-  wasmBytes: number;
-}
-
-export interface Command {
-  phrase: string;
-  intent: string;
-  arg: number;
-}
-
-export interface Note {
-  hz: number;
-  atMs: number;
-  lenMs: number;
-}
-
-const COMMAND = /\{"([a-z ]+)", ARO_INTENT_([A-Z_]+), (0x[0-9A-Fa-f]+|\d+)\}/g;
-const NOTE = /\{(\d+), (\d+), (\d+), \d+, \d+\}/g;
-
-export function parseCommands(header: string): { wakeWord: string; commands: Command[] } {
-  const wakeWord = /#define ARO_WAKE_WORD "([a-z ]+)"/.exec(header)?.[1] ?? '';
-  const commands = [...header.matchAll(COMMAND)].map(([, phrase, intent, arg]) => ({
-    phrase,
-    intent,
-    arg: Number(arg),
-  }));
-  return { wakeWord, commands };
-}
-
-/** `ARO_PIN_RING_DATA 8` becomes `{ RING_DATA: 8 }`. */
-export function parsePins(header: string): Record<string, number> {
-  const pins: Record<string, number> = {};
-  for (const [, name, pin] of header.matchAll(/#define ARO_PIN_([A-Z_]+) (\d+)/g)) pins[name] = Number(pin);
-  return pins;
-}
-
-/** `ARO_INTENT_TIMER_SET = 2` becomes `{ TIMER_SET: 2 }`. */
-export function parseIntents(header: string): Record<string, number> {
-  const intents: Record<string, number> = {};
-  for (const [, name, value] of header.matchAll(/ARO_INTENT_([A-Z_]+) = (\d+)/g)) intents[name] = Number(value);
-  return intents;
-}
-
-/** The notes of each chime, indexed by sound number (0 is silence). */
-export function parseScore(source: string): Note[][] {
-  const table = /NOTES\[\] = \{([\s\S]*?)\n\};/.exec(source)?.[1] ?? '';
-  const notes = [...table.matchAll(NOTE)].map(([, hz, at, len]) => ({ hz: Number(hz), atMs: Number(at), lenMs: Number(len) }));
-  const first = (/FIRST\[[^\]]*\] = \{([^}]+)\}/.exec(source)?.[1] ?? '').split(',').map(Number);
-  return first.slice(0, -1).map((start, sound) => notes.slice(start, first[sound + 1]));
-}
+import { COLOUR_NAMES, type Command, type Note, parseCommands, parseIntents, parsePins, parseScore, type Sources } from './sources.ts';
 
 const GROUPS: Array<[label: string, prefix: string]> = [
   ['Parar', 'STOP'],
@@ -64,19 +11,6 @@ const GROUPS: Array<[label: string, prefix: string]> = [
   ['Volume', 'VOLUME'],
   ['Luz', 'LAMP'],
 ];
-
-const COLOUR_NAMES: Record<string, string> = {
-  warm: 'quente',
-  white: 'branca',
-  red: 'vermelha',
-  orange: 'laranja',
-  yellow: 'amarela',
-  green: 'verde',
-  cyan: 'ciano',
-  blue: 'azul',
-  purple: 'roxa',
-  pink: 'rosa',
-};
 
 function phraseList(commands: Command[], intents: Record<string, number>): string {
   return GROUPS.map(([label, prefix]) => {
@@ -118,6 +52,23 @@ export function ringSvg(): string {
   return `<svg class="ring" viewBox="-100 -100 200 200" aria-hidden="true"><circle class="ring-body" r="100"/><g class="ring-leds">${leds}</g></svg>`;
 }
 
+/* The four keys on top of the puck, as real buttons laid over its drawing: mute at the back, action at
+   the front, volume to the sides. `data-button` is the button's number in core/aro.h. */
+const KEYS: Array<[name: string, button: number, label: string, glyph: string]> = [
+  ['mute', 1, 'Botão de microfone', '<path d="M-3 -8h6v9h-6z M-6 0a6 6 0 0 0 12 0 M0 6v3"/><path d="M-8 -8 8 8"/>'],
+  ['down', 3, 'Botão de volume, menos', '<path d="M-7 0h14"/>'],
+  ['up', 2, 'Botão de volume, mais', '<path d="M-7 0h14 M0 -7v14"/>'],
+  ['action', 0, 'Botão de ação', '<circle r="4"/>'],
+];
+
+export function keysHtml(): string {
+  const keys = KEYS.map(
+    ([name, button, label, glyph]) =>
+      `<button type="button" class="key key-${name}" data-button="${button}" aria-label="${label}"><svg viewBox="-12 -12 24 24" aria-hidden="true">${glyph}</svg></button>`,
+  );
+  return `<div class="puck-buttons">${keys.join('')}</div>`;
+}
+
 const CHIME_NAMES = ['', 'ligar', 'acordar', 'encerrar', 'confirmar', 'não entendi', 'volume', 'microfone desligado', 'microfone ligado', 'alarme'];
 const BAR = 30; // bar height, on a row 100 units tall
 
@@ -145,6 +96,7 @@ export function staticParts(sources: Sources): Record<string, string> {
   const intents = parseIntents(sources.aro);
   const parts: Record<string, string> = {
     ring: ringSvg(),
+    keys: keysHtml(),
     score: scoreRows(parseScore(sources.sound)),
     phrases: phraseList(commands, intents),
     swatches: swatches(commands, intents),

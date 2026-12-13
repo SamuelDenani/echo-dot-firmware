@@ -2,7 +2,7 @@
  * What a spoken sentence means. On the device this is ESP-SR's job and the sentences are English;
  * here the browser transcribes Portuguese and these rules turn the transcript into the same intents.
  */
-import { Intent } from './firmware';
+import { Intent } from './contract.ts';
 
 export interface Understood {
   intent: Intent;
