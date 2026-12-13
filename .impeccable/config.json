@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-13T10:08:50.826Z",
+        "reason": "Claude, not confirmed by the user: false positive of the source-file scan. Reading index.html without the build, the detector cannot resolve /src/styles/main.css (@import and clamp(var())) and assumes 16px for body, h1, h2 and h3. The same detector on the built page (https://aro.samueldenani.com at 1280x800 and 390x844) does not report the rule; measured in a browser: body 19px, h3 26px, h2 64px, h1 120px."
+      }
+    ]
+  }
+}
