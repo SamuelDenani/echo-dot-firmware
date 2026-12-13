@@ -24,8 +24,9 @@ function countdown({ activity, timerLeftS }: Snapshot): string {
   return activity === 'timer' ? `${Math.floor(timerLeftS / 60)}:${String(timerLeftS % 60).padStart(2, '0')}` : '';
 }
 
+/* Only what changed is written: a status rewritten with the same words is read out again by a screen reader. */
 function setText(root: Document, selector: string, text: string): void {
-  for (const el of root.querySelectorAll(selector)) el.textContent = text;
+  for (const el of root.querySelectorAll(selector)) if (el.textContent !== text) el.textContent = text;
 }
 
 function setAttribute(root: Document, selector: string, name: string, value: boolean): void {
@@ -61,13 +62,22 @@ export function vocabulary(root: Document): Vocabulary {
 function holdKeys(root: Document, device: Device): void {
   for (const key of root.querySelectorAll<HTMLElement>('[data-button]')) {
     const button = Number(key.dataset.button) as Button;
-    const set = (down: boolean) => () => device.firmware.button(button, down);
+    let held = false; // a finger or a key is doing the pressing, so the click that follows it is already counted
+    const set = (down: boolean) => () => {
+      held ||= down;
+      device.firmware.button(button, down);
+    };
     key.addEventListener('pointerdown', set(true));
     for (const up of ['pointerup', 'pointerleave', 'pointercancel', 'blur']) key.addEventListener(up, set(false));
     key.addEventListener('keydown', (event) => {
       if (event.key === ' ' || event.key === 'Enter') set(true)();
     });
     key.addEventListener('keyup', set(false));
+    // a click that comes with neither is a screen reader or a voice command asking: one full press
+    key.addEventListener('click', () => {
+      if (!held) device.press(button);
+      held = false;
+    });
   }
 }
 
@@ -83,11 +93,9 @@ function followPointer(root: Document, device: Device): void {
 }
 
 function talk(device: Device, voice: Voice | undefined): void {
-  const mode = device.firmware.mode;
-  const talking = mode === Mode.Listening || mode === Mode.Thinking;
-  device.press(Button.Action); // wakes it, or ends the exchange if it was already listening
-  if (talking) voice?.cancel();
-  else voice?.listen();
+  device.press(Button.Action); // wakes it, ends the exchange if it was already listening, or silences an alarm
+  if (device.firmware.mode === Mode.Listening) voice?.listen(); // only a device that is listening has a recogniser
+  else voice?.cancel();
 }
 
 function voiceFor(root: Document, device: Device): Voice | undefined {
@@ -129,9 +137,14 @@ export function control(root: Document, device: Device): void {
   for (const slider of root.querySelectorAll<HTMLInputElement>('[data-volume]')) {
     slider.addEventListener('input', () => device.firmware.intent(Intent.VolumeSet, Number(slider.value)));
   }
-  root.addEventListener('pointerdown', () => device.chimes.unlock(), { once: true });
-  root.addEventListener('keydown', () => device.chimes.unlock(), { once: true });
+  // every gesture, not only the first: a browser may refuse the first one (a modifier key is not consent to sound)
+  root.addEventListener('pointerdown', () => device.chimes.unlock());
+  root.addEventListener('keydown', () => device.chimes.unlock());
   holdKeys(root, device);
   followPointer(root, device);
-  device.onChange((snapshot) => reflect(root, snapshot));
+  device.onChange((snapshot) => {
+    reflect(root, snapshot);
+    // the recogniser lives as long as the conversation: muting, a timeout or another key ends both
+    if (snapshot.activity !== 'listening' && snapshot.activity !== 'thinking') voice?.cancel();
+  });
 }

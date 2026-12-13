@@ -5,7 +5,9 @@ import { Demos } from './demos';
 import { Device } from './device';
 import { loadFirmware } from './firmware';
 import { Score } from './score';
-import { mosaicView, ringView } from './views';
+import { calm, mosaicView, ringView } from './views';
+
+const ARO_BOOT_MS = 3000; // past the boot animation, like the pucks of the strip
 
 export interface Page {
   device: Device;
@@ -35,7 +37,10 @@ function fitToMargins(root: Document): void {
     if (!inner) continue;
     const resize = () => {
       const size = parseFloat(getComputedStyle(el).fontSize);
-      el.style.fontSize = `${(size * el.clientWidth) / inner.getBoundingClientRect().width}px`;
+      const fitted = (size * el.clientWidth) / inner.getBoundingClientRect().width;
+      // Close enough is done: chasing the last hundredth of a pixel resized the name, which called this again,
+      // on every frame. And the write waits for the next frame, so the observer is never answered inside its own turn.
+      if (Math.abs(fitted - size) > 0.5) requestAnimationFrame(() => (el.style.fontSize = `${fitted}px`));
     };
     new ResizeObserver(resize).observe(el);
     void root.fonts.ready.then(resize);
@@ -58,7 +63,13 @@ function installer(root: Document): void {
 }
 
 export async function boot(root: Document = document): Promise<Page> {
+  // what the page owes the visitor with or without the firmware: nothing here waits for it, or fails with it
+  reveal(root);
+  fitToMargins(root);
+  installer(root);
+
   const firmware = await loadFirmware();
+  if (calm()) firmware.tick(ARO_BOOT_MS); // no sweep across the first screen for someone who asked for less motion
   const device = new Device(firmware, new Chimes(firmware));
   for (const el of root.querySelectorAll('[data-view="mosaic"]')) device.show(mosaicView(el));
   for (const el of root.querySelectorAll('[data-view="ring"]')) device.show(ringView(el));
@@ -69,9 +80,6 @@ export async function boot(root: Document = document): Promise<Page> {
   control(root, device);
   new Score(root, device);
   reflect(root, device.snapshot);
-  reveal(root);
-  fitToMargins(root);
-  installer(root);
   return {
     device,
     demos,
@@ -82,13 +90,22 @@ export async function boot(root: Document = document): Promise<Page> {
   };
 }
 
+const HIDDEN_TICK_MS = 500;
+
 /** Runs the page off the display's own clock. */
 export function run(page: Page): void {
   let last = performance.now();
-  const frame = (now: number) => {
-    page.step(now - last);
+  const step = (now: number) => {
+    page.step(Math.max(0, now - last));
     last = now;
+  };
+  const frame = (now: number) => {
+    step(now);
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
+  // A hidden tab is given no frames, and a timer set before leaving must still ring: there, time is a slow interval.
+  setInterval(() => {
+    if (document.hidden) step(performance.now());
+  }, HIDDEN_TICK_MS);
 }

@@ -333,15 +333,23 @@
 }
 
 .build-action {
+  /* the puck's side of the tile is the puck's: text ends where the disc begins instead of running under it */
+  --puck-side: calc(min(30rem, 48%) - 7% + 1rem);
+
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
   gap: 1rem;
-  padding: 2.5rem;
+  padding: 2.5rem var(--puck-side) 2.5rem 2.5rem;
   overflow: clip;
   background: var(--mint);
+}
+
+/* Until the installer has loaded, the element is only its children: the button alone, not every state at once. */
+esp-web-install-button:not(:defined) > span {
+  display: none;
 }
 
 .build-action > :not(.build-puck) {
@@ -481,8 +489,13 @@ details p {
   }
 
   .core-mosaic {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto auto;
+  }
+
+  /* two tiles to a row: on the narrowest phones the figure follows the tile instead of widening the page */
+  .tile .figure {
+    font-size: min(var(--step-display), 14vw);
   }
 
   .core-photo {
@@ -529,7 +542,7 @@ details p {
   .build-action {
     grid-column: 1 / -1;
     order: -1;
-    padding: 2rem var(--margin);
+    padding: 2rem var(--puck-side) 2rem var(--margin);
   }
 
   .build > * {
@@ -621,5 +634,9 @@ details p {
 
   .build-puck {
     display: none;
+  }
+
+  .build-action {
+    --puck-side: var(--margin);
   }
 }

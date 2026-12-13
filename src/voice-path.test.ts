@@ -77,6 +77,40 @@ describe('with a browser that transcribes speech', () => {
 
 });
 
+describe('when the device stops listening', () => {
+  beforeEach(() => start(FakeRecognition));
+
+  it('stops the recogniser with the microphone, and nothing said after that is acted on', () => {
+    click('[data-action="talk"]');
+    run(50);
+    click('.switch');
+    run(50);
+    expect(recognition?.aborted).toBe(true);
+    recognition?.say('luz azul');
+    run(50);
+    expect(page.device.firmware.lampOn).toBe(false);
+  });
+
+  it('lets go of the recogniser when the listening window runs out by itself', () => {
+    click('[data-action="talk"]');
+    run(9000);
+    expect(page.device.firmware.mode).toBe(Mode.Idle);
+    expect(recognition?.aborted).toBe(true);
+  });
+
+  it('starts no recogniser when the press only silenced an alarm', () => {
+    click('.segmented button');
+    run(10500);
+    expect(page.device.firmware.mode).toBe(Mode.Alarm);
+    click('[data-action="talk"]');
+    run(50);
+    expect(page.device.firmware.mode).toBe(Mode.Idle);
+    recognition?.say('luz azul'); // a recogniser started by that press would hear this for the device
+    run(50);
+    expect(page.device.firmware.lampOn).toBe(false);
+  });
+});
+
 describe('when nobody speaks', () => {
   beforeEach(() => start(FakeRecognition));
 

@@ -19,12 +19,15 @@ const CONVERSATION: Partial<Record<Mode, Activity>> = {
   [Mode.Thinking]: 'thinking',
 };
 
-/** What the device is doing, in the order the page should show it: a conversation outranks the rest. */
+/**
+ * What the device is doing, in the order the page should show it: a conversation outranks the rest, and
+ * an alarm outranks a closed microphone, because it is the one thing waiting for the visitor.
+ */
 function activity(firmware: Firmware): Activity {
   const conversation = CONVERSATION[firmware.mode];
   if (conversation) return conversation;
-  if (firmware.muted) return 'muted';
   if (firmware.mode === Mode.Alarm) return 'alarm';
+  if (firmware.muted) return 'muted';
   return firmware.timerLeftMs > 0 ? 'timer' : 'idle';
 }
 

@@ -2,6 +2,7 @@
 import { type Firmware, Sound } from './firmware';
 
 const RATE = 48000;
+const LATE_MS = 250;
 
 export class Chimes {
   readonly #firmware: Firmware;
@@ -28,6 +29,9 @@ export class Chimes {
     gain.gain.value = (volume / 10) ** 2;
     source.connect(gain).connect(context.destination);
     source.start();
+    // Where the browser does not let the page sound yet, a chime would wait, and then play together with
+    // every other one that waited. It gets its own length to be heard, and no longer.
+    setTimeout(() => source.stop(), source.buffer.duration * 1000 + LATE_MS);
     return source;
   }
 

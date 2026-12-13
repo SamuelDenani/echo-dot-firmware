@@ -11,7 +11,14 @@
     <meta name="theme-color" content="#f7f7f5" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles/main.css" />
-    <noscript><style>[data-reveal] { transform: none !important; }</style></noscript>
+    <noscript
+      ><style>
+        [data-reveal] { transform: none !important; }
+        /* without scripts nothing can be installed from here: say so instead of offering a button that does nothing */
+        esp-web-install-button > .button { display: none; }
+        esp-web-install-button:not(:defined) > [slot='unsupported'] { display: inline; }
+      </style></noscript
+    >
     <script type="module" src="/src/entry.ts"></script>
   </head>
   <body>
@@ -127,8 +134,8 @@
         </div>
 
         <div class="talk-column">
-          <fieldset class="block" data-voice data-reveal>
-            <h3>Chame, e ele se vira para você.</h3>
+          <fieldset class="block" data-voice data-reveal aria-labelledby="grupo-chamar">
+            <h3 id="grupo-chamar">Chame, e ele se vira para você.</h3>
             <p>
               No aparelho, a palavra é “<!--aro:wake-word-->”. Aqui é este botão: toque e fale em português. O anel
               acende do lado em que está o seu cursor.
@@ -140,8 +147,8 @@
             </p>
           </fieldset>
 
-          <fieldset class="block" data-voice data-reveal>
-            <h3>Peça um tempo e ele vira um arco.</h3>
+          <fieldset class="block" data-voice data-reveal aria-labelledby="grupo-tempo">
+            <h3 id="grupo-tempo">Peça um tempo e ele vira um arco.</h3>
             <p>
               O arco âmbar encolhe até zerar. Nos dez segundos finais ele pulsa a cada segundo, e então toca até você
               apertar qualquer botão.
@@ -164,8 +171,8 @@
             </label>
           </div>
 
-          <fieldset class="block" data-voice data-reveal>
-            <h3>Diga uma cor e ele vira abajur.</h3>
+          <fieldset class="block" data-voice data-reveal aria-labelledby="grupo-cor">
+            <h3 id="grupo-cor">Diga uma cor e ele vira abajur.</h3>
             <p>Dez cores com nome, as mesmas que o aparelho entende.</p>
             <div class="swatches" role="group" aria-label="Cor da luz">
               <!--aro:swatches-->
@@ -187,8 +194,8 @@
             </button>
           </div>
 
-          <fieldset class="block" data-voice data-reveal>
-            <h3>As <!--aro:phrase-count--> frases que ele entende.</h3>
+          <fieldset class="block" data-voice data-reveal aria-labelledby="grupo-frases">
+            <h3 id="grupo-frases">As <!--aro:phrase-count--> frases que ele entende.</h3>
             <p>
               No aparelho elas são em inglês, porque o reconhecedor que cabe no chip só existe em inglês e chinês. Toque
               em qualquer uma.
