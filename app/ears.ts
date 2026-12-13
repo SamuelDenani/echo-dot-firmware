@@ -73,13 +73,19 @@ interface Talk {
   say(text: string): void;
 }
 
+/** What Aro can be asked for, said when nothing matched so the next try has somewhere to go. */
+export const SKILLS = 'Ainda não sei fazer isso. Posso pôr um timer, mexer no volume ou na luz.';
+
+/** The line for an utterance nothing matched: what was heard, when anything was, then what Aro can do. */
+export const notUnderstood = (transcript: string): string => (transcript ? `Ouvi “${transcript}”. ${SKILLS}` : SKILLS);
+
 /** Has the device act on what the hub understood, and says what was heard or what went wrong. */
 async function act(audio: Blob, { device, hear, patienceMs, say }: Talk): Promise<void> {
   device.firmware.speechEnd();
   try {
     const { transcript, intent, arg } = await hear(audio, AbortSignal.timeout(patienceMs));
     device.firmware.intent(intent, arg);
-    say(intent === Intent.Unknown ? `Não entendi “${transcript}”.` : `“${transcript}”`);
+    say(intent === Intent.Unknown ? notUnderstood(transcript) : `“${transcript}”`);
   } catch {
     device.firmware.intent(Intent.Unknown);
     say('A central não respondeu.');

@@ -3,7 +3,7 @@ import { Intent, Mode } from '../src/contract';
 import { activityNow, click, find, fire, mount, runFor, statusLine } from '../src/fixture';
 import type { Page } from '../src/main';
 import '../src/styles/app.css';
-import { holdToTalk, type Heard, throughHub } from './ears';
+import { holdToTalk, type Heard, SKILLS, throughHub } from './ears';
 import template from './index.html?raw';
 import { start } from './main';
 
@@ -121,11 +121,17 @@ describe('holding while something else is going on', () => {
 describe('when the hub has nothing to act on', () => {
   beforeEach(() => open());
 
-  it('says so when the hub did not understand', async () => {
+  it('says what it heard and what it can do when the hub did not understand', async () => {
     answer = async () => ({ transcript: 'que horas são', intent: Intent.Unknown, arg: 0 });
     await utter();
-    await expect.poll(line).toBe('Não entendi “que horas são”.');
+    await expect.poll(line).toBe('Ouvi “que horas são”. Ainda não sei fazer isso. Posso pôr um timer, mexer no volume ou na luz.');
     expect(page.device.firmware.timerTotalMs).toBe(0);
+  });
+
+  it('says only what it can do when nothing was heard at all', async () => {
+    answer = async () => ({ transcript: '', intent: Intent.Unknown, arg: 0 });
+    await utter();
+    await expect.poll(line).toBe(SKILLS);
   });
 
   it('says so when the hub did not answer, and the device stops waiting', async () => {
