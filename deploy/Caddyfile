@@ -28,4 +28,10 @@
 	# above then has to block on every visit.
 	@fresh not path /assets/*
 	header @fresh Cache-Control "no-cache, no-transform"
+
+	# An answer that is not the file is never worth keeping. Without this a 404 under /assets/ went out
+	# marked immutable for a year, and a proxy could go on serving it after the file existed again.
+	handle_errors {
+		header Cache-Control "no-store"
+	}
 }

@@ -17,8 +17,10 @@ fechar de novo), então não decidi por você.
 
 **Por quê:** os workflows `Claude Code Review` e `Claude Code` vieram com o loopwright e
 precisam do `CLAUDE_CODE_OAUTH_TOKEN`. O token sai da sua conta e não pode passar pelo chat.
-Deixei os dois desativados para não falharem em todo PR; até lá, a revisão é feita por uma
-sessão separada antes do merge.
+Deixei os dois desativados para não falharem em todo PR; até lá, a revisão independente é
+pedida à mão a uma sessão separada. Isso já falhou uma vez: os PRs #6, #7 e #11 entraram sem
+ela. Foi feita depois, em 13/12, por dois revisores que não tinham escrito o código, e o que
+acharam está corrigido nos PRs seguintes (os de título "what an independent review found").
 
 1. `claude setup-token`
 2. `gh secret set CLAUDE_CODE_OAUTH_TOKEN --repo SamuelDenani/echo-dot-firmware`

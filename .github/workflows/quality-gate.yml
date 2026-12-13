@@ -43,6 +43,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Test deploy.sh
         run: sh deploy/test.sh
+      - name: Test the Caddyfile
+        run: sh deploy/caddy.test.sh
 
   quality-gate:
     name: Quality gate
