@@ -1,0 +1,35 @@
+/*
+ * One ground, one ink, and the firmware's own colours as fields.
+ * The five colours below are the constants of core/aro_light.c (tokens.test.ts holds them to it).
+ */
+:root {
+  --paper: #f7f7f5;
+  --surface: #ebebe8;
+  --ink: #000000;
+  --muted: #666662;
+
+  --mint: #40ffcc; /* attention: the device is with you */
+  --deep: #003347;
+  --sky: #338cff;
+  --amber: #ff8c14; /* time */
+  --red: #ff0d08; /* privacy */
+
+  --raised: color-mix(in srgb, var(--paper) 14%, var(--ink)); /* an unlit LED, a key on the puck */
+
+  --font: 'Bricolage Grotesque Variable', 'Helvetica Neue', Arial, sans-serif;
+  --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --step-head: clamp(2rem, 1.3rem + 3.2vw, 4rem);
+  --step-display: clamp(3.1rem, 8.3vw, 8rem);
+
+  --margin: clamp(1rem, 2.2vw, 2rem);
+  --gutter: clamp(0.75rem, 1.4vw, 1.5rem);
+  --axis: 42%; /* the line the title hangs from */
+  --bar: 3.5rem;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-press: 140ms;
+  --t-hover: 180ms;
+}

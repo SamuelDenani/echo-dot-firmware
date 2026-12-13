@@ -3,9 +3,10 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist/**', 'core/build/**', 'firmware/**', '.loopwright/**', '.taste-skill/**', 'coverage/**'] },
+  { ignores: ['dist/**', 'core/build/**', 'firmware/**', '.loopwright/**', '.taste-skill/**', '.claude/**', 'coverage/**'] },
   js.configs.recommended,
   ...tseslint.configs.strict,
+  { languageOptions: { parserOptions: { tsconfigRootDir: import.meta.dirname } } },
   { files: ['src/**/*.ts'], languageOptions: { globals: globals.browser } },
   { files: ['*.config.{js,ts}'], languageOptions: { globals: globals.node } },
 );

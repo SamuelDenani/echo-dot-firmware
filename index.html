@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Aro: firmware que fala por luz</title>
+    <meta
+      name="description"
+      content="Aro é um firmware aberto para um speaker de anel de luz que você monta com um ESP32-S3. Doze LEDs, quatro botões e nenhum servidor. O anel desta página é o firmware rodando."
+    />
+    <meta name="theme-color" content="#f7f7f5" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+    <script type="module" src="/src/entry.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#luz">Pular para o conteúdo</a>
+
+    <header class="masthead" id="topo">
+      <nav class="bar" aria-label="Principal">
+        <a class="wordmark" href="#topo">Aro</a>
+        <ul class="tab">
+          <li><a href="#luz">Luz</a></li>
+          <li><a href="#fale">Frases</a></li>
+          <li><a href="#montar">Montar</a></li>
+        </ul>
+        <button type="button" class="button" data-action="wake">Acordar</button>
+      </nav>
+
+      <div class="mosaic" data-view="mosaic" data-bearing>
+        <div class="cell cell-deep" data-led="3"></div>
+        <div class="cell" data-led="4">
+          <img src="/src/assets/img/board.avif" alt="Placa de desenvolvimento ESP32-S3" width="640" height="640" />
+        </div>
+        <div class="cell cell-surface" data-led="5"></div>
+        <div class="cell cell-ink" data-led="6"></div>
+        <div class="cell" data-led="7">
+          <img src="/src/assets/img/ring.avif" alt="Anel de LEDs WS2812" width="500" height="500" />
+        </div>
+        <div class="cell cell-surface" data-led="8"></div>
+        <div class="cell" data-led="2">
+          <img src="/src/assets/img/mic.avif" alt="Placa com microfone MEMS" width="500" height="500" />
+        </div>
+        <div class="cell cell-surface" data-led="1"></div>
+        <div class="cell cell-deep" data-led="0"></div>
+        <div class="cell" data-led="11">
+          <img src="/src/assets/img/speaker.avif" alt="Alto-falante pequeno ao lado de uma moeda" width="500" height="500" />
+        </div>
+        <div class="cell cell-ink" data-led="10"></div>
+        <div class="cell cell-deep" data-led="9"></div>
+      </div>
+
+      <div class="title-row">
+        <p class="standfirst">
+          Os doze blocos acima são os LEDs de um speaker que você mesmo monta, acesos agora pelo firmware de verdade.
+        </p>
+        <h1 class="lines">
+          <span class="line"><span data-line style="--i: 0">Firmware que</span></span>
+          <span class="line"><span data-line style="--i: 1">fala por luz</span></span>
+        </h1>
+      </div>
+    </header>
+
+    <main>
+      <section class="showcase" id="luz">
+        <div class="panel panel-mint">
+          <div class="object">
+          <div class="puck puck-crop" data-view="ring" data-bearing data-ui>
+            <!--aro:ring-->
+            <div class="puck-buttons">
+              <button type="button" class="key key-mute" data-button="1" aria-label="Botão de microfone">
+                <svg viewBox="-12 -12 24 24" aria-hidden="true">
+                  <path d="M-3 -8h6v9h-6z M-6 0a6 6 0 0 0 12 0 M0 6v3" />
+                  <path d="M-8 -8 8 8" />
+                </svg>
+              </button>
+              <button type="button" class="key key-down" data-button="3" aria-label="Botão de volume, menos">
+                <svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-7 0h14" /></svg>
+              </button>
+              <button type="button" class="key key-up" data-button="2" aria-label="Botão de volume, mais">
+                <svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-7 0h14 M0 -7v14" /></svg>
+              </button>
+              <button type="button" class="key key-action" data-button="0" aria-label="Botão de ação">
+                <svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="4" /></svg>
+              </button>
+            </div>
+          </div>
+          </div>
+          <div class="panel-foot">
+            <h2>Luz e som</h2>
+            <p><strong>O anel</strong> <span>12 LEDs, 100 quadros por segundo</span></p>
+            <div class="actions">
+              <button type="button" class="button" data-action="reset">Reiniciar</button>
+              <button type="button" class="button button-paper" data-intent="<!--aro:intent.TIMER_SET-->" data-arg="10">
+                Timer de 10 s
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel panel-deep">
+          <div class="object" data-ui><!--aro:score--></div>
+          <div class="panel-foot">
+            <p>
+              <strong>A partitura</strong> <span data-chime-name>9 toques, 18 notas, nenhum arquivo de áudio</span>
+            </p>
+            <div class="actions">
+              <button type="button" class="button button-paper" data-action="chime">Tocar</button>
+              <button type="button" class="button button-mint" data-action="chimes">Tocar tudo</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="strip" id="pedido">
+        <div class="strip-field field-surface">
+          <h2>Um pedido, quatro luzes</h2>
+          <div class="puck puck-card" data-demo="listen" data-ui><!--aro:ring--></div>
+          <p class="clause">Primeiro,<br />você chama.</p>
+        </div>
+        <div class="strip-field field-sky">
+          <div class="puck puck-card" data-demo="think" data-ui><!--aro:ring--></div>
+          <p class="clause">Então<br />ele pensa.</p>
+        </div>
+        <div class="strip-field field-mint">
+          <div class="puck puck-card" data-demo="confirm" data-ui><!--aro:ring--></div>
+          <p class="clause">Depois<br />confirma.</p>
+        </div>
+        <div class="strip-field field-amber">
+          <div class="puck puck-card" data-demo="timer" data-ui><!--aro:ring--></div>
+          <p class="clause">E o tempo<br />corre no anel.</p>
+        </div>
+      </section>
+
+      <section class="talk" id="fale">
+        <h2 data-reveal>Fale com ele</h2>
+        <div class="stage" data-ui>
+          <div class="puck" data-view="ring" data-bearing><!--aro:ring--></div>
+          <p class="stage-status">
+            <span role="status" data-status>Em repouso</span> <span data-countdown aria-hidden="true"></span>
+          </p>
+        </div>
+
+        <div class="talk-column">
+          <fieldset class="block" data-voice data-reveal>
+            <h3>Chame, e ele se vira para você.</h3>
+            <p>
+              No aparelho, a palavra é “<!--aro:wake-word-->”. Aqui é este botão: toque e fale em português. O anel
+              acende do lado em que está o seu cursor.
+            </p>
+            <button type="button" class="button" data-action="talk" aria-pressed="false">Falar</button>
+            <p class="hint" data-no-voice hidden>
+              Este navegador não transcreve voz. O botão ainda acorda o Aro; para pedir algo, toque numa das frases
+              mais abaixo.
+            </p>
+          </fieldset>
+
+          <fieldset class="block" data-voice data-reveal>
+            <h3>Peça um tempo e ele vira um arco.</h3>
+            <p>
+              O arco âmbar encolhe até zerar. Nos dez segundos finais ele pulsa a cada segundo, e então toca até você
+              apertar qualquer botão.
+            </p>
+            <div class="segmented" role="group" aria-label="Timer">
+              <button type="button" data-intent="<!--aro:intent.TIMER_SET-->" data-arg="10">10 s</button>
+              <button type="button" data-intent="<!--aro:intent.TIMER_SET-->" data-arg="60">1 min</button>
+              <button type="button" data-intent="<!--aro:intent.TIMER_SET-->" data-arg="300">5 min</button>
+              <button type="button" data-intent="<!--aro:intent.TIMER_CANCEL-->" data-arg="0">Cancelar</button>
+            </div>
+          </fieldset>
+
+          <div class="block" data-reveal>
+            <h3>O volume é um arco branco.</h3>
+            <p>De zero a dez. O toque de confirmação já sai no volume novo.</p>
+            <label class="slider">
+              <span>Volume</span>
+              <input type="range" min="0" max="10" step="1" value="5" data-volume />
+              <output data-volume-out>5</output>
+            </label>
+          </div>
+
+          <fieldset class="block" data-voice data-reveal>
+            <h3>Diga uma cor e ele vira abajur.</h3>
+            <p>Dez cores com nome, as mesmas que o aparelho entende.</p>
+            <div class="swatches" role="group" aria-label="Cor da luz">
+              <!--aro:swatches-->
+              <button type="button" class="button button-paper" data-intent="<!--aro:intent.LAMP_OFF-->" data-arg="0">
+                Apagar
+              </button>
+            </div>
+          </fieldset>
+
+          <div class="block" data-reveal>
+            <h3>No mudo, o microfone desliga de verdade.</h3>
+            <p>
+              O firmware corta o relógio do microfone: sem relógio, não existe áudio para ouvir. O anel fica vermelho
+              enquanto durar.
+            </p>
+            <button type="button" class="switch" role="switch" aria-checked="true" data-action="mute">
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+              <span data-mic-label>Microfone ligado</span>
+            </button>
+          </div>
+
+          <fieldset class="block" data-voice data-reveal>
+            <h3>As <!--aro:phrase-count--> frases que ele entende.</h3>
+            <p>
+              No aparelho elas são em inglês, porque o reconhecedor que cabe no chip só existe em inglês e chinês. Toque
+              em qualquer uma.
+            </p>
+            <div class="phrases"><!--aro:phrases--></div>
+          </fieldset>
+        </div>
+      </section>
+
+      <section class="poster" id="privacidade">
+        <h2 class="poster-line">Nada sai daqui</h2>
+        <ul>
+          <li data-reveal><span class="poster-line">sem nuvem</span> <span class="fact">0 chamadas de rede</span></li>
+          <li data-reveal><span class="poster-line">sem conta</span> <span class="fact">nada para criar</span></li>
+          <li data-reveal><span class="poster-line">sem wi-fi</span> <span class="fact">o rádio nem liga</span></li>
+          <li data-reveal>
+            <span class="poster-line">sem gravação</span> <span class="fact">o áudio morre no chip</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="core" id="nucleo">
+        <header class="core-head">
+          <h2 data-reveal>Um núcleo, três corpos</h2>
+          <p class="lead" data-reveal>O mesmo arquivo em C roda nos testes, neste navegador e no chip.</p>
+        </header>
+        <div class="core-mosaic">
+          <figure class="core-photo">
+            <img
+              src="/src/assets/img/die.avif"
+              alt="O circuito do chip ESP32-S3 ampliado ao microscópio"
+              width="1100"
+              height="1076"
+              loading="lazy"
+            />
+            <figcaption>O ESP32-S3 por dentro, ao microscópio.</figcaption>
+          </figure>
+          <div class="tile tile-mint" data-reveal>
+            <p class="figure"><!--aro:wasm-kb-->&nbsp;KB</p>
+            <p>O aparelho inteiro, compilado para rodar nesta página.</p>
+          </div>
+          <div class="tile tile-deep" data-reveal>
+            <p class="figure">100%</p>
+            <p>Das linhas do núcleo cobertas por teste. Menos que isso, o CI recusa.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="parts" id="montar">
+        <header class="parts-head">
+          <h2 data-reveal>O que vai dentro</h2>
+          <p class="count">6 peças</p>
+        </header>
+        <ul class="parts-list">
+          <li data-reveal>
+            <img class="on-paper" src="/src/assets/img/board.avif" alt="Placa de desenvolvimento ESP32-S3" width="640" height="640" loading="lazy" />
+            <div>
+              <p class="part-name"><strong>Placa ESP32-S3-DevKitC-1 N16R8</strong> <span>USB-C</span></p>
+              <p class="part-note">16 MB de flash e 8 MB de PSRAM. O reconhecedor de voz ocupa os dois.</p>
+            </div>
+          </li>
+          <li data-reveal>
+            <img src="/src/assets/img/ring.avif" alt="Anel de LEDs WS2812" width="500" height="500" loading="lazy" />
+            <div>
+              <p class="part-name">
+                <strong>Anel de 12 LEDs WS2812B</strong> <span>GPIO&nbsp;<!--aro:pin.RING_DATA--></span>
+              </p>
+              <p class="part-note">
+                DIN no GPIO <!--aro:pin.RING_DATA-->, alimentação em 5 V. O firmware segura o anel em 350 mA.
+              </p>
+              <p class="part-warning">Se as cores saírem trocadas, o sinal de 3,3 V pede um conversor de nível.</p>
+            </div>
+          </li>
+          <li data-reveal>
+            <img src="/src/assets/img/mic.avif" alt="Placa com microfone MEMS" width="500" height="500" loading="lazy" />
+            <div>
+              <p class="part-name">
+                <strong>Microfone I2S INMP441</strong>
+                <span>GPIO&nbsp;<!--aro:pin.MIC_WS-->, <!--aro:pin.MIC_BCLK-->, <!--aro:pin.MIC_DATA--></span>
+              </p>
+              <p class="part-note">
+                WS no <!--aro:pin.MIC_WS-->, SCK no <!--aro:pin.MIC_BCLK-->, SD no <!--aro:pin.MIC_DATA-->. O pino L/R vai
+                ao GND.
+              </p>
+            </div>
+          </li>
+          <li data-reveal>
+            <img
+              src="/src/assets/img/amp.avif"
+              alt="Amplificador mono em placa, ligado a um alto-falante numa protoboard"
+              width="640"
+              height="640"
+              loading="lazy"
+            />
+            <div>
+              <p class="part-name">
+                <strong>Amplificador I2S MAX98357A</strong>
+                <span>GPIO&nbsp;<!--aro:pin.AMP_DATA-->, <!--aro:pin.AMP_BCLK-->, <!--aro:pin.AMP_WS--></span>
+              </p>
+              <p class="part-note">
+                DIN no <!--aro:pin.AMP_DATA-->, BCLK no <!--aro:pin.AMP_BCLK-->, LRC no <!--aro:pin.AMP_WS-->.
+                Alimentação em 5 V.
+              </p>
+            </div>
+          </li>
+          <li data-reveal>
+            <img
+              src="/src/assets/img/speaker.avif"
+              alt="Alto-falante pequeno ao lado de uma moeda"
+              width="500"
+              height="500"
+              loading="lazy"
+            />
+            <div>
+              <p class="part-name"><strong>Alto-falante de 4 Ω, 3 W</strong> <span>2 fios</span></p>
+              <p class="part-note">Vai nos bornes do amplificador. Quarenta milímetros cabem no disco.</p>
+            </div>
+          </li>
+          <li data-reveal>
+            <img src="/src/assets/img/buttons.avif" alt="Botões táteis com capa colorida" width="500" height="500" loading="lazy" />
+            <div>
+              <p class="part-name">
+                <strong>4 botões táteis</strong>
+                <span>GPIO&nbsp;<!--aro:pin.BTN_ACTION--> a <!--aro:pin.BTN_VOL_DOWN--></span>
+              </p>
+              <p class="part-note">
+                Ação no <!--aro:pin.BTN_ACTION-->, mudo no <!--aro:pin.BTN_MUTE-->, volume mais no
+                <!--aro:pin.BTN_VOL_UP-->, volume menos no <!--aro:pin.BTN_VOL_DOWN-->. O outro terminal vai ao GND.
+              </p>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="build" id="instalar">
+        <div class="build-photo">
+          <img
+            src="/src/assets/img/bench.avif"
+            alt="Bancada de eletrônica com gavetas de componentes e instrumentos"
+            width="560"
+            height="732"
+            loading="lazy"
+          />
+        </div>
+        <div class="build-action" data-reveal>
+          <h2>Monte o seu Aro</h2>
+          <p>Seis peças, onze fios e um cabo USB. O navegador grava o firmware direto na placa.</p>
+          <esp-web-install-button manifest="/firmware/manifest.json">
+            <button type="button" slot="activate" class="button">Instalar pelo navegador</button>
+            <span slot="unsupported">Para instalar por aqui, abra esta página no Chrome ou no Edge de um computador.</span>
+            <span slot="not-allowed">A instalação só funciona numa página servida por HTTPS.</span>
+          </esp-web-install-button>
+          <p class="honest">Versão alfa: compila no CI, ainda não rodou em hardware real.</p>
+          <div class="puck build-puck" data-view="ring" data-bearing data-ui><!--aro:ring--></div>
+        </div>
+        <div class="build-amber" aria-hidden="true"></div>
+      </section>
+
+      <section class="faq" id="perguntas">
+        <h2>Perguntas</h2>
+        <div class="faq-list">
+          <details name="faq" data-reveal>
+            <summary>É um firmware para o Echo Dot da Amazon?</summary>
+            <p>
+              Não. O Aro nasceu da vontade de ter um “dot” que respeita a casa onde mora, mas roda em hardware aberto
+              que você monta: um ESP32-S3 e cinco peças pequenas. Não tem relação com a Amazon nem mexe no aparelho
+              dela.
+            </p>
+          </details>
+          <details name="faq" data-reveal>
+            <summary>Ele entende português?</summary>
+            <p>
+              No aparelho, ainda não. O reconhecedor que roda sem internet dentro do chip só existe em inglês e chinês,
+              então as frases são em inglês. Nesta página você pode falar português, porque quem transcreve é o seu
+              navegador.
+            </p>
+          </details>
+          <details name="faq" data-reveal>
+            <summary>Precisa de Wi-Fi?</summary>
+            <p>
+              Não. O rádio não é nem ligado. É por isso que hora certa, música e respostas a perguntas ficam de fora
+              desta versão.
+            </p>
+          </details>
+          <details name="faq" data-reveal>
+            <summary>O microfone desliga mesmo?</summary>
+            <p>
+              Sim. No mudo o firmware desativa o canal de áudio do microfone. Sem o relógio que vem do chip, o
+              microfone não produz nenhuma amostra, e o anel fica vermelho para você saber.
+            </p>
+          </details>
+          <details name="faq" data-reveal>
+            <summary>Já rodou em hardware de verdade?</summary>
+            <p>
+              Ainda não. O núcleo que roda aqui é o mesmo do aparelho e passa por centenas de verificações; a camada do
+              ESP32 compila no CI, mas não foi validada numa placa. Ganho do microfone, do amplificador e o tempo de
+              debounce dos botões ainda pedem bancada.
+            </p>
+          </details>
+          <details name="faq" data-reveal>
+            <summary>Por que o anel do site é igual ao do aparelho?</summary>
+            <p>
+              Porque é o mesmo código. O núcleo é C99 puro, sem alocação dinâmica nem biblioteca padrão. Compilado para
+              WebAssembly ele tem <!--aro:wasm-kb-->&nbsp;KB e roda nesta página a cada quadro.
+            </p>
+          </details>
+          <details name="faq" data-reveal>
+            <summary>Posso mudar as cores e os toques?</summary>
+            <p>
+              Pode. As cores são oito constantes no arquivo aro_light.c e os toques são uma partitura de dezoito notas
+              no aro_sound.c. As cores desta página saem do mesmo arquivo.
+            </p>
+          </details>
+          <details name="faq" data-reveal>
+            <summary>Onde está o código?</summary>
+            <p>
+              No <a href="https://github.com/SamuelDenani/echo-dot-firmware">GitHub</a>, sob licença MIT: o núcleo, o
+              firmware do ESP32-S3 e esta página.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer class="close">
+      <p class="close-name" aria-label="Aro" data-fit>
+        <span aria-hidden="true"
+          >Ar<span class="puck puck-letter" data-view="ring" data-bearing><!--aro:ring--></span></span
+        >
+      </p>
+
+      <div class="close-row">
+        <ul class="close-ways">
+          <li><a href="https://github.com/SamuelDenani/echo-dot-firmware">Código no GitHub</a></li>
+          <li><a href="#instalar">Instalar no ESP32-S3</a></li>
+          <li><a href="https://github.com/SamuelDenani/echo-dot-firmware/blob/main/LICENSE">Licença MIT</a></li>
+        </ul>
+
+        <div class="close-columns">
+          <div>
+            <h3>Nesta página</h3>
+            <ul>
+              <li><a href="#luz">Luz e som</a></li>
+              <li><a href="#fale">Frases</a></li>
+              <li><a href="#privacidade">Privacidade</a></li>
+              <li><a href="#montar">Peças</a></li>
+              <li><a href="#perguntas">Perguntas</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Fotos</h3>
+            <ul class="credits">
+              <li>
+                <a href="https://commons.wikimedia.org/wiki/File:ESP32-S3_on_paper.jpg">Placa</a>: VectorVoyager, CC
+                BY-SA 4.0
+              </li>
+              <li>
+                <a href="https://commons.wikimedia.org/wiki/File:Espressif_esp32-s3-f_mcmaster_mz_mit20x.jpg">Chip</a>:
+                John McMaster, CC BY 4.0
+              </li>
+              <li>
+                <a href="https://commons.wikimedia.org/wiki/File:Soldering_workbench.jpg">Bancada</a>: Windell Oskay, CC
+                BY 2.0
+              </li>
+              <li>Anel, microfone, amplificador, alto-falante e botões: SparkFun Electronics, CC BY 2.0</li>
+              <li>Todas redimensionadas e exibidas em tons de cinza.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Aviso</h3>
+            <p>
+              Aro é um projeto independente, sem relação com a Amazon. Echo Dot é marca registrada da Amazon; aqui o
+              nome só descreve o formato de onde a ideia saiu.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="close-legal">
+        <p>© 2026 Samuel Denani. Código sob licença MIT.</p>
+        <a href="#topo">Voltar ao topo</a>
+      </div>
+    </footer>
+  </body>
+</html>

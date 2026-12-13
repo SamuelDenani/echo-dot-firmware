@@ -1,0 +1,625 @@
+/* ---- Showcase: two objects, two fields ---- */
+.showcase {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.panel {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  height: 92svh;
+  min-height: 34rem;
+  overflow: clip;
+}
+
+.object {
+  position: relative;
+  container-type: size;
+  min-height: 0;
+}
+
+/* the puck, enlarged until the panel's top edge crops it: we look at the half that faces us */
+.puck-crop {
+  --d: min(140cqw, 142cqh);
+  position: absolute;
+  left: 50%;
+  top: calc(var(--d) * -0.3);
+  width: var(--d);
+  translate: -50% 0;
+}
+
+/* the score sheet: nine rows, each a chime you can play; the bars rise and fall as the notes do */
+.score {
+  display: grid;
+  grid-template-rows: repeat(9, 1fr);
+  height: 100%;
+  padding: var(--margin) var(--margin) 0;
+}
+
+.chime {
+  display: grid;
+  grid-template-columns: minmax(8.5rem, 34%) 1fr;
+  align-items: center;
+  gap: var(--gutter);
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 500 var(--step-lead) / 1.1 var(--font);
+  letter-spacing: -0.015em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chime svg {
+  width: 100%;
+  height: 70%;
+  max-height: 3.25rem;
+  fill: currentColor;
+  transition: fill var(--t-hover) ease;
+}
+
+.chime.is-playing {
+  color: var(--mint);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chime:hover {
+    color: var(--mint);
+  }
+}
+
+.panel-foot {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 0.75rem var(--gutter);
+  padding: var(--margin);
+}
+
+.panel-foot h2 {
+  grid-column: 1 / -1;
+}
+
+.panel-foot p strong {
+  display: block;
+  font-size: var(--step-lead);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* ---- Strip: one puck, four fields ---- */
+.strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.strip-field {
+  position: relative;
+  height: 84svh;
+  min-height: 30rem;
+}
+
+.strip-field h2 {
+  position: absolute;
+  inset: var(--margin) var(--margin) auto var(--margin);
+  font-size: var(--step-lead);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.puck-card {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: min(260px, 70%);
+  translate: -50% -50%;
+  transition: translate 150ms var(--ease-out);
+}
+
+.clause {
+  position: absolute;
+  inset: auto var(--margin) var(--margin) var(--margin);
+  font-size: var(--step-lead);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .strip-field:hover .puck-card {
+    translate: -50% calc(-50% - 6px);
+  }
+}
+
+/* ---- Poster: what it never does ---- */
+.poster {
+  padding: 5rem var(--margin);
+  background: var(--red);
+}
+
+.poster-line {
+  display: block;
+  font-size: var(--step-display);
+}
+
+.poster h2 {
+  margin-left: -0.05em;
+  color: var(--paper);
+}
+
+.poster li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--gutter);
+}
+
+.poster li .poster-line {
+  margin-left: -0.05em;
+}
+
+.fact {
+  flex: none;
+  font-size: var(--step-lead);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.poster li .poster-line {
+  transition: color var(--t-hover) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .poster li:hover .poster-line {
+    color: var(--paper);
+  }
+}
+
+/* ---- Core: photograph with figure tiles ---- */
+.core {
+  padding: 7.5rem 0 0;
+  background: var(--paper);
+}
+
+.core-head {
+  display: grid;
+  grid-template-columns: var(--axis) 1fr;
+  align-items: end;
+  padding: 0 var(--margin) 2.5rem;
+}
+
+.lead {
+  max-width: 34ch;
+  font-size: var(--step-lead);
+  line-height: 1.3;
+}
+
+.core-mosaic {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+.core-photo {
+  position: relative;
+  grid-row: 1 / span 2;
+  aspect-ratio: 1;
+}
+
+.core-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.core-photo figcaption {
+  position: absolute;
+  inset: 0 auto auto 0;
+  padding: 0.5rem var(--margin);
+  background: var(--paper);
+  font-size: var(--step-small);
+}
+
+.tile {
+  padding: var(--margin);
+}
+
+.figure {
+  margin-bottom: 0.75rem;
+  font-size: var(--step-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.tile p:last-child {
+  max-width: 24ch;
+}
+
+/* ---- Parts: a catalogue with photographs for bullets ---- */
+.parts {
+  padding: 6rem var(--margin) 7.5rem;
+  background: var(--sky);
+}
+
+.parts-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 2.5rem;
+}
+
+.count {
+  font-weight: 500;
+}
+
+.parts-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.25rem 4rem;
+}
+
+.parts-list li {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: 1.25rem;
+}
+
+.parts-list img {
+  width: 5.5rem;
+  aspect-ratio: 1;
+  object-fit: cover;
+  mix-blend-mode: multiply;
+}
+
+/* shot on grey paper: lifted until the paper is white, so it multiplies away like the others */
+.parts-list img.on-paper {
+  filter: grayscale(1) brightness(1.5) contrast(1.6);
+}
+
+.part-name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.part-name strong {
+  font-weight: 600;
+}
+
+.part-name span {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.part-note {
+  max-width: 44ch;
+  margin-top: 0.25rem;
+}
+
+.part-warning {
+  max-width: 44ch;
+  margin-top: 0.25rem;
+  font-weight: 500;
+}
+
+/* ---- Build: the action tile ---- */
+.build {
+  display: grid;
+  grid-template-columns: 2fr 8fr 2fr;
+  gap: 0.75rem;
+  padding: 7.5rem 0;
+  background: var(--deep);
+}
+
+.build > * {
+  min-height: 22.5rem;
+}
+
+.build-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.build-action {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2.5rem;
+  overflow: clip;
+  background: var(--mint);
+}
+
+.build-action > :not(.build-puck) {
+  position: relative;
+  z-index: 1;
+}
+
+/* what you are about to build, running, cropped by the tile like every object on this page */
+.build-puck {
+  position: absolute;
+  right: -7%;
+  top: 50%;
+  width: min(30rem, 48%);
+  translate: 0 -50%;
+}
+
+.build-action p {
+  max-width: 44ch;
+}
+
+.honest {
+  font-weight: 500;
+}
+
+.build-amber {
+  background: var(--amber);
+}
+
+/* ---- FAQ: an accordion of filled tiles ---- */
+.faq {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: var(--gutter);
+  padding: 7.5rem var(--margin);
+  background: var(--paper);
+}
+
+.faq h2 {
+  grid-column: 1 / span 4;
+  position: sticky;
+  top: 6rem;
+  align-self: start;
+}
+
+.faq-list {
+  grid-column: 5 / -1;
+}
+
+details {
+  margin-bottom: 0.5rem;
+  background: var(--surface);
+}
+
+summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 4.5rem;
+  padding: 0.75rem 4rem 0.75rem 1.5rem;
+  font-size: var(--step-lead);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  list-style: none;
+  cursor: pointer;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+/* a plus drawn from two bars; one turns flat when the tile opens */
+summary::before,
+summary::after {
+  content: '';
+  position: absolute;
+  right: 1.5rem;
+  top: 50%;
+  width: 1rem;
+  height: 3px;
+  background: currentColor;
+  translate: 0 -50%;
+}
+
+summary::after {
+  rotate: 90deg;
+  transition: rotate 240ms var(--ease-out);
+}
+
+details[open] {
+  background: var(--mint);
+}
+
+details[open] summary::after {
+  rotate: 0deg;
+}
+
+details p {
+  max-width: 52ch;
+  padding: 0 1.5rem 1.5rem;
+}
+
+@media (max-width: 900px) {
+  .showcase {
+    grid-template-columns: 1fr;
+  }
+
+  .strip {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .strip-field {
+    height: 54svh;
+    min-height: 24rem;
+  }
+
+  .panel {
+    height: 78svh;
+  }
+
+  .puck-crop {
+    --d: min(150cqw, 142cqh);
+    left: 62%;
+  }
+
+  .panel-foot {
+    grid-template-columns: 1fr;
+  }
+
+  .actions .button {
+    flex: 1;
+  }
+
+  .core-head {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .core-mosaic {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+  }
+
+  .core-photo {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    aspect-ratio: 4 / 3;
+  }
+
+  .tile {
+    aspect-ratio: 1;
+  }
+
+  .tile p:last-child {
+    font-size: var(--step-small);
+  }
+
+  .parts-list {
+    grid-template-columns: 1fr;
+  }
+
+  .parts-list li {
+    grid-template-columns: 3.25rem 1fr;
+    gap: 1rem;
+  }
+
+  .parts-list img {
+    width: 3.25rem;
+  }
+
+  .part-name {
+    display: block;
+  }
+
+  .part-name span {
+    display: block;
+    font-weight: 400;
+  }
+
+  .build {
+    grid-template-columns: 1fr 1fr;
+    padding: 4.5rem 0;
+  }
+
+  .build-action {
+    grid-column: 1 / -1;
+    order: -1;
+    padding: 2rem var(--margin);
+  }
+
+  .build > * {
+    min-height: 7.5rem;
+  }
+
+  .build-action {
+    min-height: 19rem;
+  }
+
+  .build-photo img {
+    height: 7.5rem;
+  }
+
+  .faq {
+    display: block;
+    padding: 4.5rem var(--margin);
+  }
+
+  .faq h2 {
+    position: static;
+    margin-bottom: 1.5rem;
+  }
+
+  summary {
+    min-height: 4rem;
+    padding: 0.75rem 3.5rem 0.75rem 1.25rem;
+  }
+
+  summary::before,
+  summary::after {
+    right: 1.25rem;
+  }
+
+  details p {
+    padding: 0 1.25rem 1.25rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .strip {
+    grid-template-columns: 1fr;
+  }
+
+  .strip-field {
+    height: 64svh;
+    min-height: 26rem;
+    padding: var(--margin);
+  }
+
+  .strip-field h2,
+  .clause {
+    position: static;
+    margin-bottom: 0.75rem;
+  }
+
+  .puck-card {
+    position: relative;
+    left: 0;
+    top: 0;
+    width: min(260px, 64%);
+    margin-top: 2rem;
+    translate: 0 0;
+  }
+
+  .strip-field {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .strip-field .puck-card {
+    order: 3;
+  }
+
+  .poster li {
+    display: block;
+    margin-bottom: 2.75rem;
+  }
+
+  .poster li:last-child {
+    margin-bottom: 0;
+  }
+
+  .fact {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: var(--step-body);
+  }
+
+  .build-puck {
+    display: none;
+  }
+}
