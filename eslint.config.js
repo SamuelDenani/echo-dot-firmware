@@ -7,6 +7,7 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.strict,
   { languageOptions: { parserOptions: { tsconfigRootDir: import.meta.dirname } } },
-  { files: ['src/**/*.ts'], languageOptions: { globals: globals.browser } },
+  { files: ['src/**/*.ts', 'app/**/*.ts'], languageOptions: { globals: globals.browser } },
+  { files: ['hub/**/*.ts'], languageOptions: { globals: globals.node } },
   { files: ['*.config.{js,ts}'], languageOptions: { globals: globals.node } },
 );

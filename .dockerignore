@@ -1,0 +1,15 @@
+# What the hub's image build does not need to be sent.
+.git
+node_modules
+dist
+coverage
+core/build
+firmware/build
+firmware/dist
+firmware/managed_components
+firmware/test/build
+public/firmware
+.taste-skill
+.claude
+.loopwright/node_modules
+.loopwright/reports

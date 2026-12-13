@@ -21,7 +21,7 @@
 
 #define ARO_BOOT_MS 2400u
 #define ARO_LISTEN_MS 8000u
-#define ARO_THINK_MS 4000u
+#define ARO_THINK_MS 10000u /* long enough for a recogniser that is not on the chip: a hub at home took 4.5 s */
 #define ARO_ALARM_MS 180000u /* an unanswered alarm gives up after 3 minutes */
 #define ARO_ALARM_BEAT_MS 1000u
 #define ARO_VOLUME_SHOW_MS 1600u

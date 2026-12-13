@@ -1,0 +1,190 @@
+/* The app: an Aro in the hand. The upper part of the screen is the room the device is in: dark while
+   it sleeps, and the colour of what it is doing once it wakes. Everything else is the page's own kit. */
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';
+@import './tokens.css';
+@import './base.css';
+@import './puck.css';
+@import './talk.css';
+
+body {
+  background: var(--paper);
+  overscroll-behavior: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.remote {
+  display: grid;
+  min-height: 100svh;
+}
+
+.remote-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-height: 72svh;
+  padding: env(safe-area-inset-top) 0 var(--margin);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+html[data-aro='listening'] .remote-stage,
+html[data-aro='thinking'] .remote-stage {
+  background: var(--mint);
+  color: var(--ink);
+}
+
+html[data-aro='timer'] .remote-stage,
+html[data-aro='alarm'] .remote-stage {
+  background: var(--amber);
+  color: var(--ink);
+}
+
+html[data-aro='muted'] .remote-stage {
+  background: var(--red);
+  color: var(--ink);
+}
+
+.remote-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gutter);
+  min-height: var(--bar);
+  padding: 0 var(--margin);
+}
+
+.remote-bar h1 {
+  font-size: var(--step-lead);
+}
+
+/* in the bar, on every width: the page parks this line at the foot of its own stage on a phone */
+.remote-bar .stage-status {
+  position: static;
+  font-size: var(--step-body);
+}
+
+.remote-stage .puck {
+  width: min(84vw, 44svh, 26rem);
+  margin: auto;
+}
+
+/* keys a thumb can find: larger than on the page, and further apart */
+.remote .key {
+  width: 15%;
+}
+
+.remote .key-mute {
+  top: 32%;
+}
+
+.remote .key-action {
+  top: 68%;
+}
+
+.remote .key-down {
+  left: 32%;
+}
+
+.remote .key-up {
+  left: 68%;
+}
+
+.remote-talk {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0 var(--margin);
+}
+
+.remote-line {
+  min-height: 2.5em;
+  font-size: var(--step-lead);
+  font-weight: 500;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+/* the one thing this screen is for; it takes whichever of ink and paper the room is not */
+.remote-hold {
+  width: 100%;
+  min-height: 4.5rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 var(--step-lead) / 1 var(--font);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform var(--t-press) var(--ease-out);
+}
+
+html[data-aro='listening'] .remote-hold,
+html[data-aro='thinking'] .remote-hold,
+html[data-aro='timer'] .remote-hold,
+html[data-aro='alarm'] .remote-hold,
+html[data-aro='muted'] .remote-hold {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.remote-hold[aria-pressed='true'] {
+  transform: scale(0.98);
+}
+
+.remote-hold:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.remote-controls {
+  display: grid;
+  align-content: start;
+  gap: 1.75rem;
+  padding: 1.75rem var(--margin) calc(var(--margin) + env(safe-area-inset-bottom));
+}
+
+.remote-row {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.remote-row h2 {
+  font-size: var(--step-body);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+
+.remote-row .slider {
+  grid-template-columns: 1fr 2ch;
+}
+
+@media (min-width: 900px) {
+  .remote {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .remote-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+
+  .remote-stage .puck {
+    width: min(70%, 58svh);
+  }
+
+  .remote-controls {
+    padding: 4.5rem var(--margin);
+  }
+}
