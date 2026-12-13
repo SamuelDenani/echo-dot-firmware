@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Intent } from '../src/contract.ts';
-import { say, stage, type Stage } from './fixture.ts';
+import { answered, caller, say, stage, type Stage } from './fixture.ts';
+import { HEARING_AT_ONCE } from './hub.ts';
 
 let hub: Stage;
 
@@ -37,12 +38,25 @@ describe('hearing Portuguese', () => {
     hub.whisper.body = JSON.stringify({ text: 'Que horas são?' });
     expect(await (await say(hub.url, 'a')).json()).toEqual({ transcript: 'Que horas são?', intent: Intent.Unknown, arg: 0 });
   });
+
+  it('does not look for a command in something too long to be one', async () => {
+    const speech = 'para o timer '.repeat(40);
+    hub.whisper.body = JSON.stringify({ text: speech });
+    expect(await (await say(hub.url, 'a')).json()).toEqual({ transcript: speech.trim(), intent: Intent.Unknown, arg: 0 });
+  });
+
+  it('sends the audio as it came, bytes that are not text included', async () => {
+    const audio = new Uint8Array([0, 255, 13, 10, 45, 45, 128]);
+    await fetch(`${hub.url}/api/hear`, { method: 'POST', headers: { 'content-type': 'audio/ogg' }, body: audio });
+    expect(hub.whisper.heard[0]).toMatchObject({ fileName: 'fala.ogg', audio: new TextDecoder().decode(audio) });
+  });
 });
 
 describe('what it refuses', () => {
   it.each([
     ['something that is not audio', 'text/plain', 'hello', 415],
     ['an empty utterance', 'audio/webm', '', 400],
+    ['a content type that only looks like one it knows', 'constructor', 'hello', 415],
   ])('%s', async (_, type, body, status) => {
     const answer = await say(hub.url, body, type);
     expect(answer.status).toBe(status);
@@ -62,8 +76,48 @@ describe('what it refuses', () => {
     expect((await say(hub.url, '12345678')).status).toBe(200);
   });
 
+  it('an utterance longer than it accepts is refused before a byte of it is read', async () => {
+    const asking = caller(`${hub.url}/api/hear`, { method: 'POST', headers: { 'content-type': 'audio/webm', 'content-length': 3 * 1024 * 1024 } });
+    expect((await answered(asking)).status).toBe(413);
+  });
+
+  it('an utterance that does not say how long it is', async () => {
+    const asking = caller(`${hub.url}/api/hear`, { method: 'POST', headers: { 'content-type': 'audio/webm' } });
+    asking.write('abc'); // written before the end, with no length declared: it goes out in chunks
+    expect((await answered(asking)).status).toBe(411);
+    expect(hub.whisper.heard).toHaveLength(0);
+  });
+
   it('anything but a POST', async () => {
     expect((await fetch(`${hub.url}/api/hear`)).status).toBe(405);
+  });
+});
+
+describe('callers that do not behave', () => {
+  const stall = (): ReturnType<typeof caller> => {
+    const stalled = caller(`${hub.url}/api/hear`, { method: 'POST', headers: { 'content-type': 'audio/webm', 'content-length': 10 } });
+    stalled.write('1'); // one byte of the ten it promised, and then nothing
+    return stalled;
+  };
+
+  it('hears only so many at once, and gives the place back when a caller hangs up', async () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const stalled = Array.from({ length: HEARING_AT_ONCE }, stall);
+    await vi.waitFor(async () => expect((await say(hub.url, 'a')).status).toBe(503));
+    for (const one of stalled) one.destroy();
+    await vi.waitFor(async () => expect((await say(hub.url, 'a')).status).toBe(200));
+    expect(quiet).not.toHaveBeenCalled(); // a caller that hung up is not a fault of the hub
+    quiet.mockRestore();
+  });
+
+  it('stops Whisper working for a caller that is gone', async () => {
+    hub.whisper.silent = true;
+    const leaving = new AbortController();
+    const asked = say(hub.url, 'a', 'audio/webm', leaving.signal).catch(() => 'gone');
+    await vi.waitFor(() => expect(hub.whisper.heard).toHaveLength(1));
+    leaving.abort();
+    expect(await asked).toBe('gone');
+    await vi.waitFor(() => expect(hub.whisper.abandoned).toBe(1));
   });
 });
 
