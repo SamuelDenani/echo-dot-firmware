@@ -22,9 +22,33 @@ out of, nothing more; Aro targets open hardware you build yourself.
 ```
 core/       the device: state machine, light language, chime synthesiser, tests
 src/        the site (TypeScript, no framework) and the WebAssembly bindings
+app/        the app: an Aro in the hand, one screen for the phone
+hub/        the part that runs in the homelab: Portuguese ears, and the app's server
 firmware/   ESP-IDF project for the ESP32-S3
-deploy/     what runs on the server
+deploy/     what runs on the public server
 ```
+
+## Three bodies
+
+The chip works alone and offline. Two more bodies give it what a chip cannot do, without
+handing anything to somebody else's cloud:
+
+- **Hub** (`hub/`): a small Node service for the homelab. `POST /api/hear` takes an utterance
+  and answers `{transcript, intent, arg}`: the homelab's own Whisper transcribes Portuguese and
+  the same rules the page uses turn the sentence into one of the device's intents. It keeps no
+  audio and no transcript, and it creates no secret: the Whisper key stays in `homelab-whisper`
+  and is handed over when the stack comes up.
+
+  ```bash
+  docker compose --env-file ~/Code/homelab-whisper/.env -f hub/compose.yml up -d --build
+  ```
+
+- **App** (`app/`): an installable web app served by the hub. The ring, its four keys,
+  hold-to-talk in Portuguese, timers, volume, lamp. It is the page's device with different
+  ears, so it shares the core, the views and the controls.
+
+The hub listens on the desktop's loopback only. A phone reaches it over the tailnet
+(`tailscale serve --bg --https=443 http://127.0.0.1:8787` on the machine that runs it).
 
 ## Working on it
 
@@ -33,7 +57,7 @@ Tools are pinned in `.mise.toml` (Node, Zig for the wasm build): `mise install`.
 ```bash
 npm install
 npm run dev          # the site, with the firmware compiled to wasm on start
-npm test             # browser tests in headless Chromium (real WebGL, real wasm)
+npm test             # the page and the app in headless Chromium, the hub in Node
 make -C core test    # the C core on the host, with sanitizers
 make -C core coverage
 ```

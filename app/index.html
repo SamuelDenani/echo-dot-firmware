@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Aro</title>
+    <meta name="description" content="O Aro na mão: o anel, as teclas e a voz em português, pela central da sua casa." />
+    <meta name="theme-color" content="#000000" />
+    <link rel="manifest" href="/app/manifest.webmanifest" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/app/icon-192.png" />
+    <link rel="stylesheet" href="/src/styles/app.css" />
+    <script type="module" src="/app/entry.ts"></script>
+  </head>
+  <body>
+    <main class="remote">
+      <section class="remote-stage">
+        <header class="remote-bar">
+          <h1>Aro</h1>
+          <p class="stage-status">
+            <span role="status" data-status>Em repouso</span> <span data-countdown aria-hidden="true"></span>
+          </p>
+        </header>
+
+        <div class="puck" data-view="ring" data-bearing>
+          <!--aro:ring-->
+          <!--aro:keys-->
+        </div>
+
+        <fieldset class="remote-talk" data-voice>
+          <p class="remote-line" data-line aria-live="polite">Segure o botão e fale em português.</p>
+          <button type="button" class="remote-hold" data-ears aria-pressed="false">Segure para falar</button>
+        </fieldset>
+      </section>
+
+      <section class="remote-controls">
+        <fieldset class="remote-row" data-voice>
+          <h2>Timer</h2>
+          <div class="segmented" role="group" aria-label="Timer">
+            <button type="button" data-intent="<!--aro:intent.TIMER_SET-->" data-arg="10">10 s</button>
+            <button type="button" data-intent="<!--aro:intent.TIMER_SET-->" data-arg="60">1 min</button>
+            <button type="button" data-intent="<!--aro:intent.TIMER_SET-->" data-arg="300">5 min</button>
+            <button type="button" data-intent="<!--aro:intent.TIMER_CANCEL-->" data-arg="0">Cancelar</button>
+          </div>
+        </fieldset>
+
+        <div class="remote-row">
+          <h2>Volume</h2>
+          <label class="slider">
+            <span class="sr-only">Volume</span>
+            <input type="range" min="0" max="10" step="1" value="5" data-volume />
+            <output data-volume-out>5</output>
+          </label>
+        </div>
+
+        <fieldset class="remote-row" data-voice>
+          <h2>Luz</h2>
+          <div class="swatches" role="group" aria-label="Cor da luz">
+            <!--aro:swatches-->
+            <button type="button" class="button" data-intent="<!--aro:intent.LAMP_OFF-->" data-arg="0">Apagar</button>
+          </div>
+        </fieldset>
+
+        <div class="remote-row">
+          <h2>Microfone</h2>
+          <button type="button" class="switch" role="switch" aria-checked="true" data-action="mute">
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+            <span data-mic-label>Microfone ligado</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

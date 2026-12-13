@@ -1,0 +1,28 @@
+# The part of Aro that runs in the homelab: Portuguese ears for the device, and the app.
+#
+# It creates no secret. The one it needs, the key of the homelab's Whisper, stays where it already
+# lives and is handed over when the stack comes up. From the repository root:
+#
+#   docker compose --env-file ~/Code/homelab-whisper/.env -f hub/compose.yml up -d --build
+name: aro-hub
+
+services:
+  hub:
+    build:
+      context: ..
+      dockerfile: hub/Dockerfile
+    restart: unless-stopped
+    environment:
+      WHISPER_API_KEY: ${WHISPER_API_KEY:?suba com --env-file apontando para o .env do homelab-whisper}
+      # homelab-whisper listens on the desktop's loopback; from a container that is this name.
+      WHISPER_URL: http://host.docker.internal:8000
+    extra_hosts: ["host.docker.internal:host-gateway"] # Docker Desktop has it already; plain Linux needs the line
+    # Only on the desktop's loopback, like every service of the homelab. The phone comes in by the tailnet.
+    ports: ["127.0.0.1:8787:8787"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s

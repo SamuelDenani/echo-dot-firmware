@@ -48,6 +48,31 @@ loopwright proíbe usar para esconder regressão, então não fiz sozinho.
   e commit com `ALLOW_BASELINE=1`.
 - Se não, me diga qual função você quer mais simples.
 
+## 5. Instalar o app no celular
+
+**Por quê:** o app já está no ar só para os seus aparelhos, pela tailnet, mas instalar e
+liberar o microfone é um toque que só você dá, no seu telefone.
+
+1. No S25, com o Tailscale ligado, abra no Chrome: `https://samuels-macbook-air.taile42608.ts.net/`
+2. Menu do Chrome → "Adicionar à tela inicial" (ou "Instalar app").
+3. Segure "Segure para falar", aceite o microfone e diga, por exemplo, "timer de dez segundos".
+4. Me diga o que aconteceu: no celular de verdade eu não testei. O que testei foi o caminho
+   até ele (o endereço da tailnet respondendo e transcrevendo, a partir deste Mac).
+
+A resposta leva uns 4,5 segundos: é o Whisper rodando em CPU neste Mac. No PC com GPU (a
+pendência 1 do `homelab-whisper`) esse tempo cai, e aqui basta trocar `WHISPER_URL`.
+
+## 6. Decidir a próxima fatia: o aparelho físico falar com a central
+
+**Por quê:** para o ESP32 usar os ouvidos em português, o firmware precisa ligar o Wi-Fi, e
+hoje a página promete "sem wi-fi". O desenho (RFC #8) é Wi-Fi desligado por padrão e
+pareamento por uma chave que o próprio aparelho gera, sem segredo guardado na central. Mas
+isso só dá para validar com uma placa na bancada (pendência 3), e muda o que a página afirma.
+
+- Quando tiver a placa, me avise: essa fatia começa por ela.
+- Se preferir outra ordem (por exemplo, perguntas livres indo para a `homelab-ponte` antes),
+  diga qual.
+
 ## O que criei na sua infraestrutura (nada a fazer, só para você saber)
 
 - Cloudflare: o túnel `aro` e o registro `aro.samueldenani.com` apontando para ele.
@@ -55,3 +80,8 @@ loopwright proíbe usar para esconder regressão, então não fiz sozinho.
   `~/.ssh/authorized_keys` que só consegue executar `~/aro/deploy.sh`. O fatum não foi tocado.
 - GitHub: o environment `production`, com os quatro segredos do deploy. Não há segredo de
   repositório, e o servidor não tem `.env`.
+- Homelab (este Mac): o contêiner `aro-hub` (59 MB de RAM medidos), só no loopback, porta 8787.
+  Ele usa a chave do Whisper que já estava no `.env` do `homelab-whisper`, passada na subida;
+  não criei nem copiei segredo nenhum.
+- Tailscale deste Mac: `tailscale serve` publicando a central só para a sua tailnet. Para
+  desfazer: `tailscale serve --https=443 off`.

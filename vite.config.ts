@@ -32,18 +32,39 @@ function firmware(): Plugin {
 
 export default defineConfig({
   plugins: [firmware()],
-  build: { target: 'es2022' },
+  base: './', // the hub may serve this under any path: every URL in the build is relative
+  build: {
+    target: 'es2022',
+    rolldownOptions: { input: { site: 'index.html', app: 'app/index.html' } }, // two pages, one core
+  },
   optimizeDeps: { include: ['esp-web-tools'] }, // lazy-loaded: tell the dev server up front so it never re-optimises mid-test
   test: {
-    include: ['src/**/*.test.ts'],
-    browser: {
-      enabled: true,
-      headless: true,
-      screenshotFailures: false,
-      /* the tests play the real chimes; a headless browser has no gesture to unlock audio with */
-      provider: playwright({ launchOptions: { args: ['--autoplay-policy=no-user-gesture-required'] } }),
-      instances: [{ browser: 'chromium' }],
-    },
-    coverage: { provider: 'v8', include: ['src/**/*.ts'], exclude: ['src/**/*.test.ts'] },
+    coverage: { provider: 'v8', include: ['src/**/*.ts', 'app/**/*.ts', 'hub/**/*.ts'], exclude: ['**/*.test.ts'] },
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'browser',
+          include: ['src/**/*.test.ts', 'app/**/*.test.ts'],
+          fileParallelism: false, // one Chromium, one audio device: files that record and play at once starve each other
+          browser: {
+            enabled: true,
+            headless: true,
+            screenshotFailures: false,
+            provider: playwright({
+              launchOptions: {
+                args: [
+                  '--autoplay-policy=no-user-gesture-required', // the tests play the real chimes, with no gesture to unlock audio
+                  '--use-fake-device-for-media-stream', // and record from a microphone that is a test tone,
+                  '--use-fake-ui-for-media-stream', // granted without a prompt nobody is there to answer
+                ],
+              },
+            }),
+            instances: [{ browser: 'chromium' }],
+          },
+        },
+      },
+      { extends: true, test: { name: 'hub', include: ['hub/**/*.test.ts'], environment: 'node' } },
+    ],
   },
 });

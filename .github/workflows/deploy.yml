@@ -56,6 +56,7 @@ jobs:
           mkdir -p public/firmware
           cp firmware/dist/* public/firmware/
           npx vite build
+          rm -rf dist/app # the app needs a hub beside it; the public site has none, so it does not ship there
           test -s dist/firmware/manifest.json
           echo "$GITHUB_SHA" > dist/version.txt
 

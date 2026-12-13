@@ -4,14 +4,15 @@ import sound from '../core/aro_sound.c?raw';
 import board from '../firmware/main/board.h?raw';
 import commands from '../firmware/main/commands.h?raw';
 import template from '../index.html?raw';
-import { fill, type Sources, staticParts } from './static';
+import type { Sources } from './sources';
+import { fill, staticParts } from './static';
 import './styles/main.css';
 
 export const sources: Sources = { aro, commands, board, sound, wasmBytes: 9776 };
 
-/** Replaces the document's body with the page as the build would emit it. */
-export function mount(): void {
-  const html = fill(template, staticParts(sources));
+/** Replaces the document's body with a page as the build would emit it: the site, unless another is given. */
+export function mount(page = template): void {
+  const html = fill(page, staticParts(sources));
   document.body.innerHTML = html.slice(html.indexOf('<body>') + '<body>'.length, html.indexOf('</body>'));
   document.documentElement.removeAttribute('data-aro');
   document.documentElement.removeAttribute('data-muted');
