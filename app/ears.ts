@@ -6,6 +6,10 @@ export interface Heard {
   transcript: string;
   intent: Intent;
   arg: number;
+  /** Who understood it: the hub's own rules, or Haiku through the bridge. A hub before the router sends neither. */
+  source?: 'rules' | 'router';
+  /** A short answer from the router, for a sentence that asked something rather than a command. */
+  reply?: string;
 }
 
 /** Says what an utterance meant. It gives up, with a rejection, when `patience` runs out. */
@@ -83,9 +87,10 @@ export const notUnderstood = (transcript: string): string => (transcript ? `Ouvi
 async function act(audio: Blob, { device, hear, patienceMs, say }: Talk): Promise<void> {
   device.firmware.speechEnd();
   try {
-    const { transcript, intent, arg } = await hear(audio, AbortSignal.timeout(patienceMs));
+    const { transcript, intent, arg, reply } = await hear(audio, AbortSignal.timeout(patienceMs));
     device.firmware.intent(intent, arg);
-    say(intent === Intent.Unknown ? notUnderstood(transcript) : `“${transcript}”`);
+    if (reply) say(`“${transcript}” ${reply}`);
+    else say(intent === Intent.Unknown ? notUnderstood(transcript) : `“${transcript}”`);
   } catch {
     device.firmware.intent(Intent.Unknown);
     say('A central não respondeu.');

@@ -118,6 +118,18 @@ corrija, diga):
 - Nada foi testado em Safari, Firefox, celular de verdade ou leitor de tela: tudo foi medido
   em Chromium.
 
+## 8. Ligar e medir o roteador do Haiku
+
+**Por quê:** o código da central e da ponte está na main, mas daqui não dá para chamar o Haiku com a
+sua assinatura nem rodar o contêiner na sua tailnet. O critério de pronto é o tempo real, e ele só
+sai do Mac.
+
+1. Na `homelab-ponte`, faça o item do token da assinatura no Bitwarden (está no `PENDENCIAS.md` de lá)
+   e rode `./subir.sh`.
+2. Aqui, siga [docs/router.md](docs/router.md): ligar, conferir que a central alcança a ponte e medir.
+3. Me passe as linhas `took ...`, `whisper em ...` e `roteador ... em ...`. Se passar de 4 s, eu
+   registro na RFC #8.
+
 ## O que criei na sua infraestrutura (nada a fazer, só para você saber)
 
 - Cloudflare: o túnel `aro` e o registro `aro.samueldenani.com` apontando para ele.

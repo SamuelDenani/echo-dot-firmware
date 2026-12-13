@@ -8,7 +8,8 @@ import { readFile, stat } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
 import { Intent } from '../src/contract.ts';
-import { understand, type Vocabulary } from '../src/intent.ts';
+import { understand, type Understood, type Vocabulary } from '../src/intent.ts';
+import { route as askRouter, type RouterOptions } from './router.ts';
 
 export interface HubOptions {
   /** Base URL of an OpenAI-compatible transcription server (homelab-whisper). */
@@ -20,6 +21,8 @@ export interface HubOptions {
   staticDir: string;
   /** Largest utterance accepted, in bytes. */
   maxBytes?: number;
+  /** Where what the rules do not understand goes. Absent, the hub answers it with intent 0, as before the router. */
+  router?: RouterOptions;
 }
 
 /** The same policy the public page is served under (deploy/Caddyfile); hub.test.ts holds the two together. */
@@ -125,9 +128,27 @@ async function transcribe(audio: Utterance, options: HubOptions, signal: AbortSi
   return heard.text.trim();
 }
 
-/** What a transcript asks of the device. An intent of 0 is the device's own "heard something, understood nothing". */
-function meaning(transcript: string, vocabulary: Vocabulary): { intent: Intent; arg: number } {
-  return (transcript.length > SENTENCE ? null : understand(transcript, vocabulary)) ?? { intent: Intent.Unknown, arg: 0 };
+interface Meaning extends Understood {
+  source: 'rules' | 'router';
+  reply?: string;
+}
+
+const UNKNOWN: Understood = { intent: Intent.Unknown, arg: 0 };
+
+/**
+ * What a transcript asks of the device. The rules go first: they take no time, need no network, and
+ * what they understand never leaves home. Only the rest goes to the router, when there is one.
+ * An intent of 0 is the device's own "heard something, understood nothing".
+ */
+async function meaning(transcript: string, { vocabulary, router }: HubOptions, signal: AbortSignal): Promise<Meaning> {
+  if (transcript.length > SENTENCE) return { ...UNKNOWN, source: 'rules' };
+  const understood = understand(transcript, vocabulary);
+  if (understood || !router || !transcript) return { ...(understood ?? UNKNOWN), source: 'rules' };
+  const started = performance.now();
+  const routed = await askRouter(transcript, vocabulary, router, signal);
+  // Only how long it took and how it ended: never what was said or answered.
+  console.log(`hub: roteador ${routed.outcome} em ${Math.round(performance.now() - started)} ms`);
+  return { ...(routed.understood ?? UNKNOWN), source: 'router', ...(routed.reply ? { reply: routed.reply } : {}) };
 }
 
 /** Audio in, what it means out. */
@@ -140,8 +161,10 @@ async function hear(request: IncomingMessage, response: ServerResponse, hub: Hub
   response.on('close', () => gone.abort());
   try {
     const audio = await utterance(request, hub.options.maxBytes ?? UTTERANCE_BYTES);
+    const started = performance.now();
     const transcript = await transcribe(audio, hub.options, AbortSignal.any([gone.signal, AbortSignal.timeout(WHISPER_TIMEOUT_MS)]));
-    send(response, 200, { transcript, ...meaning(transcript, hub.options.vocabulary) });
+    console.log(`hub: whisper em ${Math.round(performance.now() - started)} ms`);
+    send(response, 200, { transcript, ...(await meaning(transcript, hub.options, gone.signal)) });
   } finally {
     hub.hearing -= 1;
   }
