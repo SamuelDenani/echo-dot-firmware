@@ -84,11 +84,8 @@ export function fromTool(name: unknown, input: unknown, { colours }: Vocabulary,
     }
     case 'cancel_timer':
       return as(Intent.TimerCancel);
-    case 'set_volume': {
-      if (given.step !== undefined) return given.level === undefined ? volumeStep(given.step) : null;
-      const level = integer(given.level, 0, volumeMax);
-      return level === null ? null : as(Intent.VolumeSet, level);
-    }
+    case 'set_volume':
+      return volume(given, volumeMax);
     case 'set_lamp':
       return lamp(given, colours);
     case 'stop':
@@ -99,6 +96,13 @@ export function fromTool(name: unknown, input: unknown, { colours }: Vocabulary,
 }
 
 const volumeStep = (step: unknown): Understood | null => (step === 'up' ? as(Intent.VolumeUp) : step === 'down' ? as(Intent.VolumeDown) : null);
+
+/** A level, or a step up or down, never both. */
+function volume({ level, step }: Record<string, unknown>, volumeMax: number): Understood | null {
+  if (step !== undefined) return level === undefined ? volumeStep(step) : null;
+  const set = integer(level, 0, volumeMax);
+  return set === null ? null : as(Intent.VolumeSet, set);
+}
 
 function lamp({ power, color }: Record<string, unknown>, colours: Map<string, number>): Understood | null {
   if (color !== undefined) {
@@ -118,6 +122,18 @@ interface Answer {
 
 const nothing = (outcome: string): Routed => ({ understood: null, outcome });
 
+/** What the bridge's answer means for the device. */
+function read(got: Answer | null, vocabulary: Vocabulary, limits: Limits): Routed {
+  if (got?.kind === 'tool') {
+    const understood = fromTool(got.name, got.input, vocabulary, limits);
+    return understood ? { understood, outcome: 'tool' } : nothing('invalid_tool');
+  }
+  const reply = typeof got?.text === 'string' ? got.text.trim() : '';
+  if (got?.kind === 'reply' && reply && reply.length <= REPLY_MAX) return { understood: null, reply, outcome: 'reply' };
+  if (got?.kind !== 'none') return nothing('invalid_answer');
+  return nothing(typeof got.reason === 'string' && /^[a-z_]{1,40}$/.test(got.reason) ? got.reason : 'none');
+}
+
 /** Asks the bridge what a sentence means. It never throws: a bridge that is away is a sentence not understood. */
 export async function route(text: string, vocabulary: Vocabulary, options: RouterOptions, signal: AbortSignal): Promise<Routed> {
   const body = JSON.stringify({ agent: AGENT, text, tools: toolsFor(vocabulary, options.limits) });
@@ -130,14 +146,5 @@ export async function route(text: string, vocabulary: Vocabulary, options: Route
   if (typeof answer === 'string') return nothing(answer === 'TimeoutError' ? 'timeout' : 'unreachable');
   if (!answer.ok) return nothing(`http_${answer.status}`);
   // shortcut: read whole, like Whisper's answer; the bridge is the homelab's own and bounds its replies to 300 characters
-  const got = (await answer.json().catch(() => null)) as Answer | null;
-  if (got?.kind === 'tool') {
-    const understood = fromTool(got.name, got.input, vocabulary, options.limits);
-    return understood ? { understood, outcome: 'tool' } : nothing('invalid_tool');
-  }
-  if (got?.kind === 'reply' && typeof got.text === 'string' && got.text.trim() && got.text.length <= REPLY_MAX) {
-    return { understood: null, reply: got.text.trim(), outcome: 'reply' };
-  }
-  const reason = typeof got?.reason === 'string' && /^[a-z_]{1,40}$/.test(got.reason) ? got.reason : 'none';
-  return nothing(got?.kind === 'none' ? reason : 'invalid_answer');
+  return read((await answer.json().catch(() => null)) as Answer | null, vocabulary, options.limits);
 }

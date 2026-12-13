@@ -27,6 +27,10 @@ export function configure(env: Environment, root: string): { options: HubOptions
   };
 }
 
+/** The line the hub logs at start, so `docker compose logs` shows whether Haiku is asked. */
+export const routerLine = (router: RouterOptions | undefined): string =>
+  router ? `hub: roteador ligado, pela ponte em ${router.url}` : 'hub: roteador desligado';
+
 /** `#define ARO_VOLUME_MAX 10` as 10: the router's bounds are the firmware's, never typed again here. */
 export function limitsFrom(aro: string): Limits {
   const define = (name: string) => {

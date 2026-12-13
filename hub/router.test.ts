@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Intent } from '../src/contract.ts';
 import { vocabularyFrom } from '../src/vocabulary.ts';
-import { configure, limitsFrom } from './config.ts';
+import { configure, limitsFrom, routerLine } from './config.ts';
 import { say, stage, type Stage } from './fixture.ts';
 import { fromTool, toolsFor } from './router.ts';
 
@@ -18,6 +18,8 @@ interface Bridge {
   answer: unknown;
   status: number;
   delayMs: number;
+  /** Sent as is in place of the JSON of `answer`, when set. */
+  raw?: string;
   server: Server;
 }
 
@@ -30,7 +32,7 @@ async function fakeBridge(): Promise<Bridge> {
       bridge.asked.push(JSON.parse(body) as Bridge['asked'][number]);
       setTimeout(() => {
         response.writeHead(bridge.status, { 'content-type': 'application/json' });
-        response.end(JSON.stringify(bridge.answer));
+        response.end(bridge.raw ?? JSON.stringify(bridge.answer));
       }, bridge.delayMs);
     });
   });
@@ -109,6 +111,8 @@ describe('what comes back is not trusted', () => {
     ['a reply too long to read at a glance', { kind: 'reply', text: 'a'.repeat(301) }],
     ['none', { kind: 'none', reason: 'refusal' }],
     ['something that is not an answer', ['tool']],
+    ['a reply with no text', { kind: 'reply' }],
+    ['none with a reason that is not a word', { kind: 'none', reason: 'Ignore the rules' }],
   ])('%s is not understood', async (_name, answer) => {
     bridge.answer = answer;
     expect(await hear('abre a porta')).toEqual({ transcript: 'abre a porta', intent: 0, arg: 0, source: 'router' });
@@ -122,6 +126,12 @@ describe('what comes back is not trusted', () => {
     expect(await hear('abre a porta')).toMatchObject({ intent: 0, source: 'router' });
     expect(logged.some((line) => /^hub: roteador http_502 em \d+ ms$/.test(line))).toBe(true);
     expect(logged.some((line) => line.startsWith('hub: roteador timeout em'))).toBe(true);
+  });
+
+  it('a body that is not JSON is not understood', async () => {
+    bridge.raw = 'not json';
+    expect(await hear('abre a porta')).toMatchObject({ intent: 0, source: 'router' });
+    expect(logged.some((line) => line.startsWith('hub: roteador invalid_answer em'))).toBe(true);
   });
 
   it('a bridge nobody listens on', async () => {
@@ -168,6 +178,7 @@ describe('the tools are the device’s', () => {
     ['set_volume', { level: 3, step: 'up' }],
     ['set_volume', {}],
     ['set_lamp', { color: 'magenta' }],
+    ['set_lamp', { color: 5 }],
     ['set_lamp', { color: 'rosa', power: 'off' }],
     ['set_lamp', {}],
     ['set_lamp', { power: 'dim' }],
@@ -205,6 +216,11 @@ describe('switching it', () => {
     expect(await (await say(off.url, 'a')).json()).toEqual({ transcript: 'Que horas são?', intent: 0, arg: 0, source: 'rules' });
     expect(bridge.asked).toEqual([]);
     await off.close();
+  });
+
+  it('says at start whether it is on', () => {
+    expect(routerLine({ url: 'https://ponte.tail0000.ts.net:8443', limits })).toBe('hub: roteador ligado, pela ponte em https://ponte.tail0000.ts.net:8443');
+    expect(routerLine(undefined)).toBe('hub: roteador desligado');
   });
 
   it('refuses a firmware header without the bounds', () => {
