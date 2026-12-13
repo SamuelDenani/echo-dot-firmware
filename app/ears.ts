@@ -8,14 +8,23 @@ export interface Heard {
   arg: number;
 }
 
-export type Hear = (audio: Blob) => Promise<Heard>;
+/** Says what an utterance meant. It gives up, with a rejection, when `patience` runs out. */
+export type Hear = (audio: Blob, patience: AbortSignal) => Promise<Heard>;
 
-/* Shorter than the device's own listening window: it must still be listening when the hold ends. */
+/* Shorter than the device's own listening window (ARO_LISTEN_MS): it must still be listening when the hold ends. */
 const LONGEST_MS = 7000;
 
+/* Shorter than the device's own thinking window (ARO_THINK_MS): an answer it has stopped waiting for must never arrive. */
+const PATIENCE_MS = 9000;
+
 /** Asks the hub this app was served by. */
-export const throughHub: Hear = async (audio) => {
-  const answer = await fetch(new URL('../api/hear', document.baseURI), { method: 'POST', headers: { 'content-type': audio.type }, body: audio });
+export const throughHub: Hear = async (audio, patience) => {
+  const answer = await fetch(new URL('../api/hear', document.baseURI), {
+    method: 'POST',
+    headers: { 'content-type': audio.type },
+    body: audio,
+    signal: patience,
+  });
   if (!answer.ok) throw new Error(`a central respondeu ${answer.status}`);
   return (await answer.json()) as Heard;
 };
@@ -49,7 +58,8 @@ function whileHeld(button: HTMLButtonElement, press: () => void, release: () => 
   button.addEventListener('pointerdown', press);
   for (const up of ['pointerup', 'pointercancel', 'pointerleave', 'keyup', 'blur']) button.addEventListener(up, release);
   button.addEventListener('keydown', (event) => {
-    if (event.key === ' ' || event.key === 'Enter') press();
+    // a key held down repeats itself: only the press that started it counts
+    if (!event.repeat && (event.key === ' ' || event.key === 'Enter')) press();
   });
   button.addEventListener('contextmenu', (event) => event.preventDefault()); // a long press is the gesture, not a menu
 }
@@ -58,64 +68,79 @@ interface Talk {
   device: Device;
   hear: Hear;
   longestMs: number;
+  patienceMs: number;
   /** Writes what was heard, or what went wrong. */
   say(text: string): void;
 }
 
-function wire(button: HTMLButtonElement, { device, hear, longestMs, say }: Talk): void {
-  let held = false;
+/** Has the device act on what the hub understood, and says what was heard or what went wrong. */
+async function act(audio: Blob, { device, hear, patienceMs, say }: Talk): Promise<void> {
+  device.firmware.speechEnd();
+  try {
+    const { transcript, intent, arg } = await hear(audio, AbortSignal.timeout(patienceMs));
+    device.firmware.intent(intent, arg);
+    say(intent === Intent.Unknown ? `Não entendi “${transcript}”.` : `“${transcript}”`);
+  } catch {
+    device.firmware.intent(Intent.Unknown);
+    say('A central não respondeu.');
+  }
+}
+
+function label(button: HTMLButtonElement, text: string, pressed: boolean): void {
+  button.textContent = text;
+  button.setAttribute('aria-pressed', String(pressed));
+}
+
+function wire(button: HTMLButtonElement, talk: Talk): void {
+  /* One utterance at a time, from the press to the hub's answer: nothing new starts in between. */
+  let stage: 'rest' | 'opening' | 'busy' = 'rest';
   let recorder: MediaRecorder | undefined;
   let limit: ReturnType<typeof setTimeout> | undefined;
 
-  const label = (text: string, pressed: boolean) => {
-    button.textContent = text;
-    button.setAttribute('aria-pressed', String(pressed));
-  };
-
   const answer = async (audio: Blob) => {
-    device.firmware.speechEnd();
-    label('Transcrevendo…', false);
-    try {
-      const { transcript, intent, arg } = await hear(audio);
-      device.firmware.intent(intent, arg);
-      say(intent === Intent.Unknown ? `Não entendi “${transcript}”.` : `“${transcript}”`);
-    } catch {
-      device.firmware.intent(Intent.Unknown);
-      say('A central não respondeu.');
-    }
-    label('Segure para falar', false);
+    clearTimeout(limit);
+    label(button, 'Transcrevendo…', false);
+    await act(audio, talk);
+    label(button, 'Segure para falar', false);
+    stage = 'rest';
   };
 
   const release = () => {
-    held = false;
-    clearTimeout(limit);
-    recorder?.stop();
-    recorder = undefined;
+    if (stage === 'opening') stage = 'rest'; // let go before the microphone opened: the press finds out when it does
+    if (recorder?.state === 'recording') recorder.stop();
+  };
+
+  const refused = () => {
+    if (stage === 'opening') stage = 'rest';
+    talk.say('Sem acesso ao microfone.');
   };
 
   const press = async () => {
-    if (held) return;
-    held = true;
+    if (stage !== 'rest') return;
+    stage = 'opening';
     const stream = await microphone();
-    if (!stream) {
-      held = false;
-      return say('Sem acesso ao microfone.');
+    if (!stream) return refused();
+    if (stage !== 'opening') return close(stream); // let go meanwhile, or an earlier press got its microphone first
+    try {
+      recorder = record(stream, (audio) => void answer(audio));
+    } catch {
+      close(stream); // a browser that opens the microphone and then cannot record from it
+      return refused();
     }
-    if (!held) return close(stream); // let go before the microphone opened
-    recorder = record(stream, (audio) => void answer(audio));
-    device.firmware.wake(); // only now: the ring turns to you when it is really listening
-    label('Solte para enviar', true);
-    limit = setTimeout(release, longestMs);
+    stage = 'busy';
+    talk.device.firmware.wake(); // only now: the ring turns to you when it is really listening
+    label(button, 'Solte para enviar', true);
+    limit = setTimeout(release, talk.longestMs);
   };
 
   whileHeld(button, () => void press(), release);
 }
 
 /** Wires every `[data-ears]` button under `root`; what was heard is written to its `[data-line]`. */
-export function holdToTalk(root: ParentNode, device: Device, hear: Hear = throughHub, longestMs = LONGEST_MS): void {
+export function holdToTalk(root: ParentNode, device: Device, hear: Hear = throughHub, longestMs = LONGEST_MS, patienceMs = PATIENCE_MS): void {
   const lines = [...root.querySelectorAll('[data-line]')];
   const say = (text: string) => {
     for (const line of lines) line.textContent = text;
   };
-  for (const button of root.querySelectorAll<HTMLButtonElement>('[data-ears]')) wire(button, { device, hear, longestMs, say });
+  for (const button of root.querySelectorAll<HTMLButtonElement>('[data-ears]')) wire(button, { device, hear, longestMs, patienceMs, say });
 }
