@@ -9,5 +9,6 @@ export default tseslint.config(
   { languageOptions: { parserOptions: { tsconfigRootDir: import.meta.dirname } } },
   { files: ['src/**/*.ts', 'app/**/*.ts'], languageOptions: { globals: globals.browser } },
   { files: ['hub/**/*.ts'], languageOptions: { globals: globals.node } },
+  { files: ['public/app/sw.js'], languageOptions: { globals: globals.serviceworker } },
   { files: ['*.config.{js,ts}'], languageOptions: { globals: globals.node } },
 );

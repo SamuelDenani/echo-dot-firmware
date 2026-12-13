@@ -55,13 +55,20 @@ loopwright proíbe usar para esconder regressão, então não fiz sozinho.
 ## 5. Instalar o app no celular
 
 **Por quê:** o app já está no ar só para os seus aparelhos, pela tailnet, mas instalar e
-liberar o microfone é um toque que só você dá, no seu telefone.
+liberar o microfone é um toque que só você dá, no seu telefone. Até o PR que trouxe o
+`public/app/sw.js`, o celular não oferecia "Instalar app": faltava o service worker. Antes de
+testar, reconstrua a central (item 7).
 
-1. No S25, com o Tailscale ligado, abra no Chrome: `https://samuels-macbook-air.taile42608.ts.net/`
-2. Menu do Chrome → "Adicionar à tela inicial" (ou "Instalar app").
-3. Segure "Segure para falar", aceite o microfone e diga, por exemplo, "timer de dez segundos".
-4. Me diga o que aconteceu: no celular de verdade eu não testei. O que testei foi o caminho
-   até ele (o endereço da tailnet respondendo e transcrevendo, a partir deste Mac).
+1. No S25, com o Tailscale ligado, abra `https://samuels-macbook-air.taile42608.ts.net/`,
+   use a página uns segundos e recarregue uma vez (é quando o service worker assume).
+2. No Chrome: menu → "Instalar app". Isso cria um app de verdade (WebAPK), com ícone próprio
+   e janela separada.
+3. No Brave: menu → "Adicionar à tela inicial". O Brave no Android não gera WebAPK (isso
+   depende de um serviço do Google que só o Chrome usa), então o resultado é um atalho que
+   abre o Aro por dentro do Brave, não um app separado. Se o atalho abrir com a barra de
+   endereço, use o Chrome para ter o app de verdade.
+4. Segure "Segure para falar", aceite o microfone e diga, por exemplo, "timer de dez segundos".
+5. Me diga o que aconteceu: no celular de verdade eu não testei.
 
 A resposta leva uns 4,5 segundos: é o Whisper rodando em CPU neste Mac. No PC com GPU (a
 pendência 1 do `homelab-whisper`) esse tempo cai, e aqui basta trocar `WHISPER_URL`.
