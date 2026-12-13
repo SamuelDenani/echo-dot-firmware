@@ -20,8 +20,9 @@ precisam do `CLAUDE_CODE_OAUTH_TOKEN`. O token sai da sua conta e não pode pass
 Deixei os dois desativados para não falharem em todo PR; até lá, a revisão independente é
 pedida à mão a uma sessão separada. Isso já falhou uma vez: os PRs #6, #7 e #11 entraram sem
 ela. Foi feita depois, em 13/12, por dois revisores que não tinham escrito o código, e o que
-acharam está corrigido no PR #13 (central, app e deploy; já na main e no ar) e no PR #14
-(site; ainda aberto, veja o item 7).
+acharam está corrigido no PR #13 (central, app e deploy) e no PR #14 (site), os dois já na
+main e no ar. Os diffs dessas correções também foram lidos por uma sessão que não os escreveu
+(veja o item 7).
 
 1. `claude setup-token`
 2. `gh secret set CLAUDE_CODE_OAUTH_TOKEN --repo SamuelDenani/echo-dot-firmware`
@@ -76,32 +77,23 @@ isso só dá para validar com uma placa na bancada (pendência 3), e muda o que 
 - Se preferir outra ordem (por exemplo, perguntas livres indo para a `homelab-ponte` antes),
   diga qual.
 
-## 7. Retomar de onde a sessão de 13/12 parou
+## 7. Reconstruir a central a partir da main
 
-**Por quê:** você mandou parar a sessão no meio, porque ela rodava no Fable e a regra é não
-usar o Fable. Parei sem começar nada novo. O que ficou aberto:
+**Por quê:** a central no seu Mac roda a imagem construída antes do PR #14. O código da
+central já é o da main; só o CSS do app dentro da imagem é o antigo. Isso roda no seu Mac,
+então fica com você.
 
-- **PR #14** (`fix/review-site`, correções do site achadas pela revisão independente): está
-  aberto, com os quatro checks verdes, e **não entrou na main**. Enquanto não entrar, o site no
-  ar continua com os defeitos que ele corrige. O mais visível: em janelas de notebook
-  (1366×650, por exemplo) o mosaico passa por cima do título.
-- **A revisão dos diffs das correções não terminou.** Pedi a um agente que não escreveu o
-  código para ler os diffs do PR #13 (que já está na main e no ar) e do PR #14, e ele foi
-  interrompido junto com a sessão. Não li nem tratei nenhum achado dele. Ou seja: o #13 entrou
-  sem leitura independente do próprio diff, e o #14 está esperando por ela. Se ele deixou
-  rascunhos, estão em `.taste-skill/review-fixes/` (fora do git).
-- **A central no homelab** está rodando o código do #13 (a imagem foi construída antes do
-  #14). O código da central é o da main; só o CSS do app dentro da imagem é o de antes.
+No Mac, na pasta do repositório (`~/Code/echo-dot-firmware`):
 
-Para retomar, numa sessão em outro modelo:
+```bash
+git switch main && git pull && docker compose --env-file ~/Code/homelab-whisper/.env -f hub/compose.yml up -d --build
+```
 
-1. Pedir de novo a revisão do intervalo `9770531..fix/review-site` a um agente novo, entregando
-   o código e não a conclusão.
-2. Tratar o que ela achar. Depois: `gh pr merge 14 --merge --delete-branch`
-3. Conferir o deploy: `curl https://aro.samueldenani.com/version.txt` tem de devolver o commit da main.
-4. Reconstruir a central a partir da main:
-   `docker compose --env-file ~/Code/homelab-whisper/.env -f hub/compose.yml up -d --build`
-5. Apagar este item.
+Depois, apague este item.
+
+O que já foi feito em 13/12, numa sessão separada que não escreveu o código: a revisão dos
+diffs `9770531..fix/review-site` (PRs #13 e #14) terminou sem achado que pedisse correção, o
+PR #14 entrou na main e o deploy do site foi conferido em `version.txt`.
 
 O que as duas revisões acharam e eu deixei sem corrigir, de propósito (se quiser que eu
 corrija, diga):
@@ -112,6 +104,10 @@ corrija, diga):
 - `deploy.sh` não limita o tamanho do pacote depois de desempacotado: quem tiver a chave de
   deploy consegue encher o disco. A central lê a resposta do Whisper inteira, do tamanho que
   vier. Os dois estão marcados com `shortcut:` no código.
+- Da leitura dos diffs, dois detalhes pequenos: uma tecla do disco apertada com o dedo e
+  arrastada para fora (sem clique) faz o próximo clique de leitor de tela nela ser ignorado
+  uma vez; e a central recusa com 400 qualquer endereço com `//`, até um inofensivo como
+  `/app//`.
 - Nada foi testado em Safari, Firefox, celular de verdade ou leitor de tela: tudo foi medido
   em Chromium.
 
