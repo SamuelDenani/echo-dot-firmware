@@ -20,7 +20,9 @@ precisam do `CLAUDE_CODE_OAUTH_TOKEN`. O token sai da sua conta e não pode pass
 Deixei os dois desativados para não falharem em todo PR; até lá, a revisão independente é
 pedida à mão a uma sessão separada. Isso já falhou uma vez: os PRs #6, #7 e #11 entraram sem
 ela. Foi feita depois, em 13/12, por dois revisores que não tinham escrito o código, e o que
-acharam está corrigido nos PRs seguintes (os de título "what an independent review found").
+acharam está corrigido no PR #13 (central, app e deploy) e no PR #14 (site), os dois já na
+main e no ar. Os diffs dessas correções também foram lidos por uma sessão que não os escreveu
+(veja o item 7).
 
 1. `claude setup-token`
 2. `gh secret set CLAUDE_CODE_OAUTH_TOKEN --repo SamuelDenani/echo-dot-firmware`
@@ -74,6 +76,40 @@ isso só dá para validar com uma placa na bancada (pendência 3), e muda o que 
 - Quando tiver a placa, me avise: essa fatia começa por ela.
 - Se preferir outra ordem (por exemplo, perguntas livres indo para a `homelab-ponte` antes),
   diga qual.
+
+## 7. Reconstruir a central a partir da main
+
+**Por quê:** a central no seu Mac roda a imagem construída antes do PR #14. O código da
+central já é o da main; só o CSS do app dentro da imagem é o antigo. Isso roda no seu Mac,
+então fica com você.
+
+No Mac, na pasta do repositório (`~/Code/echo-dot-firmware`):
+
+```bash
+git switch main && git pull && docker compose --env-file ~/Code/homelab-whisper/.env -f hub/compose.yml up -d --build
+```
+
+Depois, apague este item.
+
+O que já foi feito em 13/12, numa sessão separada que não escreveu o código: a revisão dos
+diffs `9770531..fix/review-site` (PRs #13 e #14) terminou sem achado que pedisse correção, o
+PR #14 entrou na main e o deploy do site foi conferido em `version.txt`.
+
+O que as duas revisões acharam e eu deixei sem corrigir, de propósito (se quiser que eu
+corrija, diga):
+
+- A página tira fatos dos fontes em C por expressão regular: um pino comentado ou uma linha
+  quebrada na tabela de comandos pode pôr um número errado na página sem erro de build. Hoje a
+  página confere com os fontes. Alguns números são escritos à mão ("9 toques, 18 notas", "350 mA").
+- `deploy.sh` não limita o tamanho do pacote depois de desempacotado: quem tiver a chave de
+  deploy consegue encher o disco. A central lê a resposta do Whisper inteira, do tamanho que
+  vier. Os dois estão marcados com `shortcut:` no código.
+- Da leitura dos diffs, dois detalhes pequenos: uma tecla do disco apertada com o dedo e
+  arrastada para fora (sem clique) faz o próximo clique de leitor de tela nela ser ignorado
+  uma vez; e a central recusa com 400 qualquer endereço com `//`, até um inofensivo como
+  `/app//`.
+- Nada foi testado em Safari, Firefox, celular de verdade ou leitor de tela: tudo foi medido
+  em Chromium.
 
 ## O que criei na sua infraestrutura (nada a fazer, só para você saber)
 

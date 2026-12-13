@@ -4,6 +4,7 @@ import { boot } from './main';
 
 const playing = (): string[] => [...document.querySelectorAll<HTMLElement>('.chime.is-playing')].map((chime) => chime.dataset.sound ?? '');
 const label = (): string => find('[data-chime-name]').textContent ?? '';
+const AT_REST = '9 toques, 18 notas, nenhum arquivo de áudio';
 
 beforeEach(async () => {
   mount();
@@ -22,6 +23,7 @@ describe('the score', () => {
     expect(label()).toBe('Tocando: ligar');
     vi.advanceTimersByTime(880 + 300);
     expect(playing()).toEqual([]);
+    expect(label()).toBe(AT_REST); // the caption does not go on saying something is playing
     click('[data-action="chime"]');
     expect(playing()).toEqual(['2']);
     expect(label()).toBe('Tocando: acordar');
@@ -35,7 +37,7 @@ describe('the score', () => {
     expect(playing()).toEqual(['2']);
     vi.advanceTimersByTime(10000);
     expect(playing()).toEqual([]);
-    expect(label()).toBe('Tocando: alarme');
+    expect(label()).toBe(AT_REST);
     click('[data-action="chimes"]');
     vi.advanceTimersByTime(300);
     click('[data-action="chime"]');

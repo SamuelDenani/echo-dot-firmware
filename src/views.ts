@@ -78,3 +78,6 @@ export function onScreen(): { has(el: Element): boolean; watch(el: Element): voi
   });
   return { has: (el) => !hidden.has(el), watch: (el) => observer.observe(el) };
 }
+
+/** The visitor asked their system for less motion: light answers what they do, and nothing moves by itself. */
+export const calm = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;

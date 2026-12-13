@@ -74,7 +74,8 @@ h3 {
   text-wrap: balance;
 }
 
-p {
+p,
+li {
   text-wrap: pretty;
 }
 
@@ -95,9 +96,12 @@ code {
   color: var(--ink);
 }
 
+/* Two rings, one dark and one light: whatever the element sits on, one of them shows. A ring in the
+   element's own text colour vanished wherever that colour was also the background behind it. */
 :focus-visible {
-  outline: 3px solid currentColor;
+  outline: 3px solid var(--ink);
   outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--paper);
 }
 
 .skip {

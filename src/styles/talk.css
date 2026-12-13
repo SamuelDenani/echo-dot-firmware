@@ -170,7 +170,7 @@ input[type='range']::-moz-range-thumb {
   width: 3rem;
   height: 3rem;
   padding: 0;
-  border: 0;
+  border: 1px solid var(--ink); /* the white one is the colour of the page without it */
   border-radius: 0;
   background: var(--swatch);
   cursor: pointer;
@@ -301,6 +301,12 @@ input[type='range']::-moz-range-thumb {
   .talk-column {
     max-width: none;
     padding: 2.5rem var(--margin) 4.5rem;
+  }
+
+  /* The stage stays on top while this column scrolls. While the keyboard is in the column, the part of
+     the screen under the stage does not count as in view, so a control reached with Tab stops below it. */
+  html:has(.talk-column :focus-visible) {
+    scroll-padding-top: calc(42svh + 1rem);
   }
 
   .block {

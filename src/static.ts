@@ -18,7 +18,7 @@ function phraseList(commands: Command[], intents: Record<string, number>): strin
     const buttons = group
       .map(
         ({ phrase, intent, arg }) =>
-          `<li><button type="button" class="phrase" data-intent="${intents[intent]}" data-arg="${arg}">${phrase}</button></li>`,
+          `<li><button type="button" class="phrase" lang="en" data-intent="${intents[intent]}" data-arg="${arg}">${phrase}</button></li>`,
       )
       .join('');
     return `<div class="phrase-group"><h4>${label} <span class="count">${group.length}</span></h4><ul>${buttons}</ul></div>`;

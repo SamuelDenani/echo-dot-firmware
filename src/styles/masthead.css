@@ -57,10 +57,13 @@
   padding: 0 var(--margin);
 }
 
+/* The band gives the height. A row of 1fr would grow to fit its square photographs instead, and on a
+   window wider than it is tall the mosaic ran down over the title. */
 .mosaic {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  grid-template-rows: repeat(2, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  min-height: 0;
 }
 
 .cell {
