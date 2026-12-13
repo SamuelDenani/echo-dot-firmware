@@ -196,14 +196,15 @@ fieldset:disabled button {
 }
 
 /* Parts of a section settle into place once, as it enters. They are never hidden: a page that is
-   read before its script runs, or jumped through by an anchor, is complete either way. */
+   read before its script runs, or jumped through by an anchor, is complete either way. The page has
+   no inline script to gate this on (the CSP allows none); without scripting a <noscript> rule undoes it. */
 @media (prefers-reduced-motion: no-preference) {
-  .js [data-reveal] {
+  [data-reveal] {
     transform: translateY(28px);
     transition: transform 900ms var(--ease-expo);
   }
 
-  .js [data-reveal].is-in {
+  [data-reveal].is-in {
     transform: none;
   }
 }

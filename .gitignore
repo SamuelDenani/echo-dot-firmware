@@ -3,6 +3,7 @@ dist/
 core/build/
 firmware/build/
 firmware/test/build/
+public/firmware/
 firmware/managed_components/
 firmware/sdkconfig
 firmware/sdkconfig.old

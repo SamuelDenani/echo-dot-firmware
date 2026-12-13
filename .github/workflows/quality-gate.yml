@@ -33,6 +33,17 @@ jobs:
       - name: Coverage
         run: make -C core coverage CC=clang
 
+  # The one script that runs on the server with the deploy key, exercised in a scratch directory.
+  deploy-script:
+    name: Deploy script
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Test deploy.sh
+        run: sh deploy/test.sh
+
   quality-gate:
     name: Quality gate
     runs-on: ubuntu-latest

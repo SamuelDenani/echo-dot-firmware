@@ -1,0 +1,26 @@
+# What runs on the server: a static file server and the tunnel that exposes it.
+# Nothing here publishes a port; the only way in is the tunnel, and the only writer is deploy.sh.
+# There is no .env beside this file: every value below is public, and the one secret (tunnel.json)
+# is delivered by the deploy from the GitHub environment that holds it.
+name: aro
+
+services:
+  web:
+    image: caddy:2
+    restart: unless-stopped
+    mem_limit: 64m
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./site:/srv/site:ro
+
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.0
+    restart: unless-stopped
+    mem_limit: 96m
+    user: "1001:1001" # the owner of this directory on the host, so tunnel.json can stay readable by its owner only
+    # the last argument is the tunnel's id in Cloudflare: a name, not a credential
+    command: tunnel --no-autoupdate run --credentials-file /etc/cloudflared/tunnel.json --url http://web:80 2d3266f7-6b3d-4ac4-a9cb-ec279a7c2387
+    volumes:
+      - ./tunnel.json:/etc/cloudflared/tunnel.json:ro
+    depends_on:
+      - web
