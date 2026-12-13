@@ -128,6 +128,13 @@ describe('when the hub has nothing to act on', () => {
     expect(page.device.firmware.timerTotalMs).toBe(0);
   });
 
+  it('shows the short answer the router gave, in place of what it can do', async () => {
+    answer = async () => ({ transcript: 'que horas são', intent: Intent.Unknown, arg: 0, source: 'router', reply: 'São 14h10.' });
+    await utter();
+    await expect.poll(line).toBe('“que horas são” São 14h10.');
+    expect(page.device.firmware.timerTotalMs).toBe(0);
+  });
+
   it('says only what it can do when nothing was heard at all', async () => {
     answer = async () => ({ transcript: '', intent: Intent.Unknown, arg: 0 });
     await utter();

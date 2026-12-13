@@ -30,8 +30,9 @@ deploy/     what runs on the public server
 
 ## Three bodies
 
-The chip works alone and offline. Two more bodies give it what a chip cannot do, without
-handing anything to somebody else's cloud:
+The chip works alone and offline. Two more bodies give it what a chip cannot do. The audio never
+leaves home; only the text of a sentence the rules do not understand goes to Claude, through the
+bridge, and nothing keeps it:
 
 - **Hub** (`hub/`): a small Node service for the homelab. `POST /api/hear` takes an utterance
   and answers `{transcript, intent, arg}`: the homelab's own Whisper transcribes Portuguese and
@@ -42,6 +43,13 @@ handing anything to somebody else's cloud:
   ```bash
   docker compose --env-file ~/Code/homelab-whisper/.env -f hub/compose.yml up -d --build
   ```
+
+  What the rules do not understand goes, as text and never as audio, to Claude Haiku through
+  [`homelab-ponte`](https://github.com/SamuelDenani/homelab-ponte) (`POST /v1/route`), with the
+  five commands as tools (`hub/router.ts`). The answer gains `source` (`rules` or `router`) and,
+  when Haiku answers a question instead of picking a command, `reply`. The hub needs `BRIDGE_URL`
+  in the shell (the same the `ponte` CLI uses) and no secret; `ROUTER=off` turns it off. See
+  [docs/router.md](docs/router.md) for how to check it and measure it.
 
 - **App** (`app/`): an installable web app served by the hub. The ring, its four keys,
   hold-to-talk in Portuguese, timers, volume, lamp. It is the page's device with different

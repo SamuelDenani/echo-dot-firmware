@@ -23,7 +23,7 @@ RUN npx vite build
 FROM node:24-slim
 WORKDIR /aro
 COPY --from=build /aro/dist dist
-COPY hub/hub.ts hub/config.ts hub/main.ts hub/
+COPY hub/hub.ts hub/config.ts hub/main.ts hub/router.ts hub/
 COPY src/contract.ts src/intent.ts src/sources.ts src/vocabulary.ts src/
 COPY core/aro.h core/
 COPY firmware/main/commands.h firmware/main/

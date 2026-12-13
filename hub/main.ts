@@ -7,3 +7,4 @@ const { options, port } = configure(process.env, resolve(import.meta.dirname, '.
 
 export const hub = createHub(options);
 hub.listen(port, () => console.log(`hub: no ar na porta ${port}`));
+console.log(options.router ? `hub: roteador ligado, pela ponte em ${options.router.url}` : 'hub: roteador desligado');

@@ -16,7 +16,7 @@ describe('hearing Portuguese', () => {
     hub.whisper.body = JSON.stringify({ text: ' Timer de dez segundos. ' });
     const answer = await say(hub.url, 'the-audio');
     expect(answer.status).toBe(200);
-    expect(await answer.json()).toEqual({ transcript: 'Timer de dez segundos.', intent: Intent.TimerSet, arg: 10 });
+    expect(await answer.json()).toEqual({ transcript: 'Timer de dez segundos.', intent: Intent.TimerSet, arg: 10, source: 'rules' });
   });
 
   it('asks Whisper for Portuguese, with the key and the model it was given', async () => {
@@ -36,13 +36,13 @@ describe('hearing Portuguese', () => {
 
   it('answers what it cannot understand with the intent the device has for that, never with a guess', async () => {
     hub.whisper.body = JSON.stringify({ text: 'Que horas são?' });
-    expect(await (await say(hub.url, 'a')).json()).toEqual({ transcript: 'Que horas são?', intent: Intent.Unknown, arg: 0 });
+    expect(await (await say(hub.url, 'a')).json()).toEqual({ transcript: 'Que horas são?', intent: Intent.Unknown, arg: 0, source: 'rules' });
   });
 
   it('does not look for a command in something too long to be one', async () => {
     const speech = 'para o timer '.repeat(40);
     hub.whisper.body = JSON.stringify({ text: speech });
-    expect(await (await say(hub.url, 'a')).json()).toEqual({ transcript: speech.trim(), intent: Intent.Unknown, arg: 0 });
+    expect(await (await say(hub.url, 'a')).json()).toEqual({ transcript: speech.trim(), intent: Intent.Unknown, arg: 0, source: 'rules' });
   });
 
   it('sends the audio as it came, bytes that are not text included', async () => {
