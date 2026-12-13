@@ -19,3 +19,7 @@ firmware/dependencies.lock
 coverage/
 .loopwright/reports/
 .loopwright/node_modules/
+
+# impeccable: the hook's cache and per-machine settings
+.impeccable/hook.cache.json
+.impeccable/config.local.json
