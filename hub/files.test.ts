@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { say, stage, type Stage } from './fixture.ts';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { answered, caller, say, stage, type Stage } from './fixture.ts';
 import { CONTENT_SECURITY_POLICY } from './hub.ts';
 
 let hub: Stage;
@@ -44,7 +44,7 @@ describe('serving the site and the app', () => {
 });
 
 describe('what it will not serve', () => {
-  it.each(['/missing.html', '/nowhere/', '/api/unknown'])('%s does not exist', async (path) => {
+  it.each(['/missing.html', '/nowhere/', '/nowhere', '/assets', '/api/unknown'])('%s does not exist', async (path) => {
     const answer = await get(path);
     expect(answer.status).toBe(404);
     expect(await answer.json()).toEqual({ error: 'Não existe.' });
@@ -60,5 +60,19 @@ describe('what it will not serve', () => {
   it('a malformed address is the caller’s mistake, not a crash', async () => {
     expect((await get('/%E0%A4%A')).status).toBe(400);
     expect((await say(hub.url, 'a')).status).toBe(200);
+  });
+
+  // each of these, sent back in a redirect, would take a browser to another host
+  it.each(['//x//evil.example/foo', '//evil.example/app', '/\\evil.example/app', '//', '*'])('%s is refused, never followed', async (path) => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const answer = await answered(caller(hub.url, { path, method: path === '*' ? 'OPTIONS' : 'GET' }));
+    expect(answer).toEqual({ status: 400, location: undefined });
+    expect(quiet).not.toHaveBeenCalled();
+    quiet.mockRestore();
+  });
+
+  it('a query changes nothing about what is asked for', async () => {
+    expect(await (await get('/app/?from=home')).text()).toBe('<h1>app</h1>');
+    expect((await get('/api/health?x=1')).status).toBe(200);
   });
 });

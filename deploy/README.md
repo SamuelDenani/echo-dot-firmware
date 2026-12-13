@@ -9,8 +9,8 @@ touched: the stack lives in one directory of an unprivileged user.
   compose.yml  Caddyfile  deploy.sh
   tunnel.json               the tunnel credential, written only by deploy.sh
   site/
-    releases/<commit>/      one directory per deploy, the five newest are kept
-    current -> releases/<commit>
+    releases/<commit>.<id>/ one directory per deploy, the five newest are kept
+    current -> releases/<commit>.<id>
 ```
 
 ## How a deploy happens
@@ -32,9 +32,17 @@ anything else:
 command="/home/samuel/aro/deploy.sh",no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-pty ssh-ed25519 AAAA… aro-deploy
 ```
 
-`deploy/test.sh` exercises the script in a scratch directory (CI job
-`Deploy script`): what gets served, what gets refused, and that the credential
-never lands inside the served tree.
+The script takes a package for what it is and nothing more: it refuses one that
+holds a link of any kind (a link could stand for any file this user owns) or a
+credential that is not one, runs one deploy at a time, and gives every deploy a
+directory of its own, so shipping the live commit again never removes the tree
+being served.
+
+`deploy/test.sh` exercises the script in a scratch directory: what gets served,
+what gets refused, and that the credential never lands inside the served tree.
+`deploy/caddy.test.sh` runs the Caddyfile in the image the server uses and
+checks what each kind of answer may be cached as. Both run in the CI job
+`Deploy script`.
 
 ## Secrets
 
@@ -52,7 +60,7 @@ tunnel credential is whatever the last deploy delivered.
 ## Roll back
 
 ```bash
-ssh vps 'cd ~/aro/site && ls -1t releases && ln -sfn releases/<commit> current.next && mv -T current.next current'
+ssh vps 'cd ~/aro/site && ls -1t releases && ln -sfn releases/<commit>.<id> current.next && mv -T current.next current'
 ```
 
 ## Change the server config

@@ -68,8 +68,49 @@ describe('understanding Portuguese', () => {
   it("still knows the device's own English phrases", () => {
     expect(understand('Set a timer for one minute.', vocabulary)).toEqual({ intent: Intent.TimerSet, arg: 60 });
   });
+});
 
-  it.each(['que horas são', 'toca uma música', 'timer de alguns minutos', 'volume bastante', ''])('does not pretend to understand "%s"', (sentence) => {
+describe('sentences that were once taken for something else', () => {
+  it.each([
+    ['Coloca para mim um timer de dez minutos.', Intent.TimerSet, 600],
+    ['A partir de agora, timer de cinco minutos.', Intent.TimerSet, 300],
+    ['Timer de uma hora e meia.', Intent.TimerSet, 5400],
+    ['Timer de 1 hora e 30 minutos.', Intent.TimerSet, 5400],
+    ['Timer de dois minutos e trinta segundos.', Intent.TimerSet, 150],
+    ['timer de um minuto e meio', Intent.TimerSet, 90],
+    ['duas horas e quinze minutos', Intent.TimerSet, 8100],
+    ['ligar e dez minutos', Intent.TimerSet, 600],
+    ['cancela o timer de dez minutos', Intent.TimerCancel, 0],
+    ['Desliga agora o alarme', Intent.TimerCancel, 0],
+    ['para, por favor, o timer', Intent.TimerCancel, 0],
+    ['Aumenta o volume um pouco.', Intent.VolumeUp, 0],
+    ['Abaixa o volume um pouco.', Intent.VolumeDown, 0],
+    ['diminui o volume um pouquinho', Intent.VolumeDown, 0],
+    ['volume um', Intent.VolumeSet, 1],
+    ['sobe o som', Intent.VolumeUp, 0],
+    ['pode subir', Intent.VolumeUp, 0],
+    ['vermelha', Intent.LampColor, 0xff2010],
+    ['ciano, por favor', Intent.LampColor, 0x20e0ff],
+    ['muda a cor para ciano', Intent.LampColor, 0x20e0ff],
+    ['quero uma luz mais quente hoje', Intent.LampColor, 0xffb86b],
+    ['pode parar', Intent.Stop, 0],
+    ['por favor, para', Intent.Stop, 0],
+  ])('"%s"', (sentence, intent, arg) => {
+    expect(understand(sentence, vocabulary)).toEqual({ intent, arg });
+  });
+
+  it.each([
+    'que horas são',
+    'toca uma música',
+    'toca uma música para mim',
+    'timer de alguns minutos',
+    'timer de zero minutos',
+    'volume bastante',
+    'Me fala sobre o tempo.',
+    'Muda a cor para lilás.',
+    'está quente hoje',
+    '',
+  ])('does not pretend to understand "%s"', (sentence) => {
     expect(understand(sentence, vocabulary)).toBeNull();
   });
 });

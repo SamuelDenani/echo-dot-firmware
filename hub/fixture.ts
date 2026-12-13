@@ -1,6 +1,6 @@
 /* Test support: a hub in front of a fake Whisper and a scratch directory of static files. */
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { createServer, type Server } from 'node:http';
+import { type ClientRequest, createServer, request, type RequestOptions, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -16,8 +16,8 @@ export interface Heard {
 
 export interface Stage {
   url: string;
-  /** What the fake Whisper answers next: a status and a body. */
-  whisper: { status: number; body: string; heard: Heard[] };
+  /** What the fake Whisper answers next: a status and a body. Made `silent`, it answers nothing and counts the callers that gave up. */
+  whisper: { status: number; body: string; heard: Heard[]; silent: boolean; abandoned: number };
   /** A file that sits beside the static directory and must never be served. */
   secret: string;
   close(): Promise<void>;
@@ -37,6 +37,7 @@ function fakeWhisper(whisper: Stage['whisper']): Server {
       const file = form.get('file') as File;
       const fields = Object.fromEntries([...form].filter(([, value]) => typeof value === 'string')) as Record<string, string>;
       whisper.heard.push({ authorization: request.headers.authorization, fields, fileName: file.name, audio: await file.text() });
+      if (whisper.silent) return void response.on('close', () => (whisper.abandoned += 1));
       response.writeHead(whisper.status, { 'content-type': 'application/json' });
       response.end(whisper.body);
     });
@@ -58,7 +59,7 @@ function scratchSite(): { dir: string; secret: string } {
 
 /** Starts both servers. `overrides` replaces any hub option, for the tests that need a broken one. */
 export async function stage(overrides: Partial<HubOptions> = {}): Promise<Stage> {
-  const whisper: Stage['whisper'] = { status: 200, body: '{"text":""}', heard: [] };
+  const whisper: Stage['whisper'] = { status: 200, body: '{"text":""}', heard: [], silent: false, abandoned: 0 };
   const fake = fakeWhisper(whisper);
   const site = scratchSite();
   const hub = createHub({
@@ -81,6 +82,16 @@ export async function stage(overrides: Partial<HubOptions> = {}): Promise<Stage>
 }
 
 /** Sends an utterance the way the app does. */
-export function say(url: string, audio: string, type = 'audio/webm;codecs=opus'): Promise<Response> {
-  return fetch(`${url}/api/hear`, { method: 'POST', headers: { 'content-type': type }, body: audio });
+export function say(url: string, audio: string, type = 'audio/webm;codecs=opus', signal?: AbortSignal): Promise<Response> {
+  return fetch(`${url}/api/hear`, { method: 'POST', headers: { 'content-type': type }, body: audio, signal });
+}
+
+/** A caller fetch cannot be: its path goes out exactly as written, and its body only as far as the test sends it. */
+export function caller(url: string, options: RequestOptions): ClientRequest {
+  return request(url, { agent: false, ...options }).on('error', () => undefined); // hanging up on the hub is part of the script
+}
+
+/** Finishes asking, and gives the status and the redirect of what the hub answered. */
+export function answered(asking: ClientRequest): Promise<{ status: number | undefined; location: string | undefined }> {
+  return new Promise((resolve) => asking.on('response', (answer) => resolve({ status: answer.statusCode, location: answer.headers.location })).end());
 }
