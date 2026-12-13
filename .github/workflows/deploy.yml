@@ -20,6 +20,11 @@ jobs:
     name: Deploy
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    # Every secret this job uses lives in this environment, and nowhere else: not in the repository's
+    # own secrets, and not in a file somebody left on the server.
+    environment:
+      name: production
+      url: https://aro.samueldenani.com
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -38,6 +43,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # The ESP-IDF image and its build do not fit in what a hosted runner has free (see firmware.yml).
+      - name: Free disk space
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/hostedtoolcache/CodeQL
+
       # The page offers this image for flashing, so a deploy without it would ship a dead button.
       - name: Build the firmware image
         run: firmware/build.sh
@@ -50,22 +59,27 @@ jobs:
           test -s dist/firmware/manifest.json
           echo "$GITHUB_SHA" > dist/version.txt
 
+      # The package has two parts and the server serves only the first: site/ is the page, secrets/ is
+      # the tunnel credential on its way from this environment to the one file the tunnel reads.
       - name: Ship it
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          TUNNEL_CREDENTIALS: ${{ secrets.TUNNEL_CREDENTIALS }}
         run: |
-          install -m 700 -d ~/.ssh
+          install -m 700 -d ~/.ssh release/secrets
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy
           chmod 600 ~/.ssh/deploy
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          tar -czf - -C dist . | ssh -i ~/.ssh/deploy -o BatchMode=yes -o IdentitiesOnly=yes "samuel@$DEPLOY_HOST" "$GITHUB_SHA"
+          mv dist release/site
+          printf '%s\n' "$TUNNEL_CREDENTIALS" > release/secrets/tunnel.json
+          tar -czf - -C release . | ssh -i ~/.ssh/deploy -o BatchMode=yes -o IdentitiesOnly=yes "samuel@$DEPLOY_HOST" "$GITHUB_SHA"
 
       # Done means the public address answers with this commit, not that a command exited zero.
       - name: Check what is live
         run: |
-          for attempt in 1 2 3 4 5 6; do
+          for attempt in 1 2 3 4 5 6 7 8; do
             live=$(curl -fsS https://aro.samueldenani.com/version.txt || true)
             if [ "$live" = "$GITHUB_SHA" ]; then
               echo "no ar: $live"
