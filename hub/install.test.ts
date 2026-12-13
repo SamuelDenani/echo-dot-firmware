@@ -149,6 +149,14 @@ describe('the service worker', () => {
     await expect(sw.request('/assets/never.js')).rejects.toThrow('Failed to fetch');
   });
 
+  it('drops the caches of older versions when it takes over', async () => {
+    const sw = worker();
+    await sw.lifecycle('activate');
+    expect(sw.dropped).toEqual(['aro-app-0']);
+  });
+});
+
+describe('what the service worker leaves alone', () => {
   it.each([
     ['what the hub hears', '/api/hear', { method: 'POST', body: 'audio' }],
     ['any answer from the hub', '/api/health', undefined],
@@ -158,11 +166,5 @@ describe('the service worker', () => {
     expect(await sw.request(url, init)).toBeUndefined();
     expect(sw.network.asked).toEqual([]);
     expect(sw.cache.size).toBe(0);
-  });
-
-  it('drops the caches of older versions when it takes over', async () => {
-    const sw = worker();
-    await sw.lifecycle('activate');
-    expect(sw.dropped).toEqual(['aro-app-0']);
   });
 });
